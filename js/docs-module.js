@@ -9,6 +9,361 @@
 
 var DOC_TYPES = ['Factura', 'Presupuesto', 'Albarán', 'Menú / Catálogo', 'Otro Documento'];
 var DOC_YEARS = ['2025', '2024', '2023', '2022', '2026', 'Histórico'];
+var DOC_ITEM_CATEGORIES = ['Bebida', 'Utensilios', 'Comida', 'Otros'];
+
+/**
+ * Catálogo verificado mediante lectura directa de las 13 facturas PDF adjuntas (Navidad 2025).
+ * Permite filtrar al instante por Bebida, Utensilios, Comida y Otros sin esperar OCR.
+ * Para nuevas facturas que se suban en el futuro, el sistema analiza su resumen automáticamente.
+ */
+var HISTORICAL_INVOICE_ITEMS_2025 = {
+  doc_1794566532082: {
+    invoiceLabel: 'YELLOW CASH FAV1202882',
+    provider: 'YELOW CASH S.L.',
+    date: '15/12/2025',
+    items: [
+      { category: 'Bebida', concept: 'Sidra Mini Vaso 23 cl (Chiquito)', qty: 60, unit: 'ud', unitPrice: 0.78, totalBase: 46.80 },
+      { category: 'Utensilios', concept: 'Paq. 10 Copas Champagne 120 ml (Devolución/Abono)', qty: -10, unit: 'paq', unitPrice: 4.30, totalBase: -43.00 },
+      { category: 'Utensilios', concept: 'Servilleta 20x20 P.P Caricias Rojo', qty: 4, unit: 'paq', unitPrice: 1.16, totalBase: 4.64 },
+      { category: 'Utensilios', concept: 'Paq. 100 Servilletas 20x20 cm Verde Oscuro', qty: 4, unit: 'paq', unitPrice: 1.00, totalBase: 4.00 },
+      { category: 'Utensilios', concept: 'Paq. 100 Bolsas Vacío Reforzadas 20x25 cm 150 micras', qty: 1, unit: 'paq', unitPrice: 7.41, totalBase: 7.41 },
+      { category: 'Utensilios', concept: 'Paq. 100 Bolsas Vacío 25x35 cm 90 micras', qty: 2, unit: 'paq', unitPrice: 7.06, totalBase: 14.12 },
+      { category: 'Utensilios', concept: 'Paq. 100 Bolsas Vacío 30x40 cm 90 micras', qty: 1, unit: 'paq', unitPrice: 9.67, totalBase: 9.67 },
+      { category: 'Utensilios', concept: 'Paq. 200 Brocheta Yellow Handle 12 cm', qty: 1, unit: 'paq', unitPrice: 3.77, totalBase: 3.77 },
+      { category: 'Utensilios', concept: 'Paq. 100 Barquillas Hoja Pino 14x8x2 cm (Línea 1)', qty: 1, unit: 'paq', unitPrice: 4.77, totalBase: 4.77 },
+      { category: 'Utensilios', concept: 'Paq. 100 Barquillas Hoja Pino 14x8x2 cm (Línea 2)', qty: 1, unit: 'paq', unitPrice: 4.77, totalBase: 4.77 },
+      { category: 'Utensilios', concept: 'Paq. 250 Pajitas Papel Negro 14 cm', qty: 1, unit: 'paq', unitPrice: 1.99, totalBase: 1.99 },
+      { category: 'Utensilios', concept: 'Paq. 200 Pincho Bambú Japón 12 cm', qty: 1, unit: 'paq', unitPrice: 2.81, totalBase: 2.81 },
+      { category: 'Utensilios', concept: 'Fenix Copa Champán', qty: 102, unit: 'ud', unitPrice: 0.99, totalBase: 100.98 }
+    ]
+  },
+  doc_1794566516274: {
+    invoiceLabel: 'SUPERMERCADOS KIKI 216/2025FC',
+    provider: 'SUPERMERCADOS KIKI S.L.',
+    date: '30/12/2025',
+    items: [
+      { category: 'Bebida', concept: 'Champán Moët & Chandon 75 cl', qty: 18, unit: 'botella', unitPrice: 33.8843, totalBase: 609.92 },
+      { category: 'Bebida', concept: 'Cerveza Especial Alhambra 33 cl (Pack 4)', qty: 42, unit: 'pack-4', unitPrice: 2.80, totalBase: 117.60 },
+      { category: 'Bebida', concept: 'Ron Añejo Barceló 70 cl', qty: 8, unit: 'botella', unitPrice: 12.9339, totalBase: 103.47 },
+      { category: 'Bebida', concept: 'Leche Entera Puleva Brik 1 L', qty: 6, unit: 'brik 1L', unitPrice: 1.00, totalBase: 6.00 },
+      { category: 'Bebida', concept: 'Vino Tinto Don Simón Brik 1 L', qty: 3, unit: 'brik 1L', unitPrice: 1.35, totalBase: 4.05 },
+      { category: 'Comida', concept: 'Migas de Atún Claro Ortiz 670 g', qty: 1, unit: 'ud', unitPrice: 6.5909, totalBase: 6.59 },
+      { category: 'Comida', concept: 'Pan Burger Mini Dulcesol 190 g (8 ud)', qty: 4, unit: 'paq', unitPrice: 1.3462, totalBase: 5.38 },
+      { category: 'Comida', concept: 'Pisto Murciano El Labrador', qty: 6, unit: 'ud', unitPrice: 2.40, totalBase: 14.40 },
+      { category: 'Comida', concept: 'Pimiento Rojo Extra (Albarán 29/12)', qty: 2.038, unit: 'kg', unitPrice: 3.80, totalBase: 7.74 },
+      { category: 'Comida', concept: 'Pimiento Verde Italiano (Albarán 29/12)', qty: 1.40, unit: 'kg', unitPrice: 2.80, totalBase: 3.92 },
+      { category: 'Comida', concept: 'Manzana Granny Smith Super Extra', qty: 1.10, unit: 'kg', unitPrice: 2.3077, totalBase: 2.54 },
+      { category: 'Comida', concept: 'Pera Conferencia Extra', qty: 1.40, unit: 'kg', unitPrice: 2.1154, totalBase: 2.96 },
+      { category: 'Comida', concept: 'Patatas Blanca 5 kg (Albarán 29/12)', qty: 1, unit: 'saco 5kg', unitPrice: 3.80, totalBase: 3.80 },
+      { category: 'Comida', concept: 'Plátanos Canarios Super Extras', qty: 0.74, unit: 'kg', unitPrice: 1.60, totalBase: 1.18 },
+      { category: 'Comida', concept: 'Granada Extra', qty: 0.88, unit: 'kg', unitPrice: 2.80, totalBase: 2.46 },
+      { category: 'Comida', concept: 'Tomate Pera (Albarán 29/12)', qty: 3.996, unit: 'kg', unitPrice: 2.2019, totalBase: 8.80 },
+      { category: 'Comida', concept: 'Zanahoria Bandeja', qty: 1, unit: 'bandeja', unitPrice: 0.95, totalBase: 0.95 },
+      { category: 'Comida', concept: 'Tomate Raf Auténtico', qty: 1.908, unit: 'kg', unitPrice: 6.7115, totalBase: 12.81 },
+      { category: 'Comida', concept: 'Uva Blanca Sin Pipas', qty: 6.10, unit: 'kg', unitPrice: 3.80, totalBase: 23.18 },
+      { category: 'Comida', concept: 'Huevos Clase M Covirán 12 ud', qty: 5, unit: 'docena', unitPrice: 3.25, totalBase: 16.25 },
+      { category: 'Comida', concept: 'Jamón de Cebo Ibérico a Cuchillo', qty: 15, unit: 'sobre', unitPrice: 8.00, totalBase: 120.00 },
+      { category: 'Comida', concept: 'Pechuga Pavo Natural La Selva', qty: 0.355, unit: 'kg', unitPrice: 17.7273, totalBase: 6.29 },
+      { category: 'Comida', concept: 'Queso Tierno El Ventero Barra', qty: 0.36, unit: 'kg', unitPrice: 14.00, totalBase: 5.04 },
+      { category: 'Comida', concept: 'Pez o Lagartillo de Añojo Ternera', qty: 2.075, unit: 'kg', unitPrice: 14.80, totalBase: 30.71 },
+      { category: 'Comida', concept: 'Calamar Limpio Pescanova 400 g', qty: 3, unit: 'ud', unitPrice: 5.3182, totalBase: 15.95 },
+      { category: 'Comida', concept: 'Tubo Pota Covirán', qty: 2, unit: 'ud', unitPrice: 9.00, totalBase: 18.00 },
+      { category: 'Comida', concept: 'Gamba Pelada 10/30 Kilo', qty: 2, unit: 'kg', unitPrice: 8.9091, totalBase: 17.82 },
+      { category: 'Comida', concept: 'Patatas Fritas Covirán Cartucho 150 g P2', qty: 2, unit: 'ud', unitPrice: 2.00, totalBase: 4.00 },
+      { category: 'Comida', concept: 'Lomo Merluza Pescanova 360 g', qty: 5, unit: 'ud', unitPrice: 7.1727, totalBase: 35.86 },
+      { category: 'Comida', concept: 'Pimiento Rojo Extra (Albarán 30/12)', qty: 2.22, unit: 'kg', unitPrice: 3.80, totalBase: 8.44 },
+      { category: 'Comida', concept: 'Pimiento Verde Italiano (Albarán 30/12)', qty: 1.462, unit: 'kg', unitPrice: 2.80, totalBase: 4.09 },
+      { category: 'Comida', concept: 'Cebolla Dulce', qty: 3.68, unit: 'kg', unitPrice: 1.80, totalBase: 6.62 },
+      { category: 'Comida', concept: 'Tomate Pera (Albarán 30/12)', qty: 3.10, unit: 'kg', unitPrice: 2.2019, totalBase: 6.83 },
+      { category: 'Comida', concept: 'Patatas Blanca 5 kg (Albarán 30/12)', qty: 1, unit: 'saco 5kg', unitPrice: 3.90, totalBase: 3.90 },
+      { category: 'Comida', concept: 'Lechuga Iceberg Pieza', qty: 1, unit: 'ud', unitPrice: 1.20, totalBase: 1.20 },
+      { category: 'Comida', concept: 'Carrillada de Añojo', qty: 12.99, unit: 'kg', unitPrice: 20.90, totalBase: 271.49 },
+      { category: 'Comida', concept: 'Mini Pizzetas Jamón/Queso Covirán 270 g', qty: 2, unit: 'ud', unitPrice: 2.2636, totalBase: 4.53 },
+      { category: 'Comida', concept: 'Mini Pizzetas 3 Quesos Covirán 270 g', qty: 2, unit: 'ud', unitPrice: 2.2636, totalBase: 4.53 },
+      { category: 'Comida', concept: 'Masa Hojaldre Rectangular Buitoni 230 g', qty: 4, unit: 'ud', unitPrice: 2.1364, totalBase: 8.55 },
+      { category: 'Comida', concept: 'Jamón Ibérico Cebo x Piezas', qty: 1, unit: 'pieza', unitPrice: 162.7273, totalBase: 162.73 },
+      { category: 'Comida', concept: 'Pollo Fresco Entero', qty: 2.925, unit: 'kg', unitPrice: 3.40, totalBase: 9.95 },
+      { category: 'Comida', concept: 'Tira de Costilla de Cerdo', qty: 1.10, unit: 'kg', unitPrice: 7.00, totalBase: 7.70 },
+      { category: 'Comida', concept: 'Huesos de Codillo Blancos de Cerdo', qty: 0.55, unit: 'kg', unitPrice: 2.90, totalBase: 1.60 },
+      { category: 'Comida', concept: 'Patatas Fritas Artesanas Covirán 160 g (Regalo/Promo)', qty: 8, unit: 'ud', unitPrice: 0.00, totalBase: 0.00 },
+      { category: 'Comida', concept: 'Canapés Surtido Especiales', qty: 2, unit: 'bandeja', unitPrice: 14.00, totalBase: 28.00 },
+      { category: 'Comida', concept: 'Bocata Mini', qty: 100, unit: 'ud', unitPrice: 0.22, totalBase: 22.00 }
+    ]
+  },
+  doc_1794566502803: {
+    invoiceLabel: 'SUPERMERCADOS KIKI 214/2025FC',
+    provider: 'SUPERMERCADOS KIKI S.L.',
+    date: '26/12/2025',
+    items: [
+      { category: 'Bebida', concept: 'Champán Moët & Chandon 75 cl (Albarán 19/12)', qty: 5, unit: 'botella', unitPrice: 33.8843, totalBase: 169.42 },
+      { category: 'Bebida', concept: 'Champán Moët & Chandon 75 cl (Albarán 24/12)', qty: 4, unit: 'botella', unitPrice: 33.8843, totalBase: 135.54 },
+      { category: 'Bebida', concept: 'Whisky Ballantines 70 cl', qty: 5, unit: 'botella', unitPrice: 11.1074, totalBase: 55.54 },
+      { category: 'Bebida', concept: 'Ginebra Beefeater 70 cl', qty: 4, unit: 'botella', unitPrice: 12.3884, totalBase: 49.55 },
+      { category: 'Bebida', concept: 'Bebida de Soja Sin Azúcar Vivesoy 1 L', qty: 6, unit: 'brik 1L', unitPrice: 1.35, totalBase: 8.10 },
+      { category: 'Comida', concept: 'Bombón T.16 Ferrero Rocher 200 g (16 ud)', qty: 4, unit: 'caja', unitPrice: 5.6273, totalBase: 22.51 },
+      { category: 'Comida', concept: 'Bombón Ferrero Rocher 375 g', qty: 1, unit: 'caja', unitPrice: 9.9909, totalBase: 9.99 },
+      { category: 'Comida', concept: 'Garbanzo Cocido Cidacos 400 g', qty: 1, unit: 'tarro', unitPrice: 1.4091, totalBase: 1.41 },
+      { category: 'Comida', concept: 'Jamón de Cebo Ibérico a Cuchillo', qty: 3, unit: 'sobre', unitPrice: 8.00, totalBase: 24.00 },
+      { category: 'Comida', concept: 'Pollo Fresco Entero', qty: 4.45, unit: 'kg', unitPrice: 3.4545, totalBase: 15.37 },
+      { category: 'Comida', concept: 'Huesos de Codillo Blancos de Cerdo', qty: 0.555, unit: 'kg', unitPrice: 2.9091, totalBase: 1.61 },
+      { category: 'Comida', concept: 'Puerros', qty: 1.215, unit: 'kg', unitPrice: 1.9135, totalBase: 2.32 },
+      { category: 'Comida', concept: 'Pimiento Rojo Extra', qty: 1.992, unit: 'kg', unitPrice: 3.8269, totalBase: 7.63 },
+      { category: 'Comida', concept: 'Cebolla Dulce (Albarán 22/12)', qty: 1.69, unit: 'kg', unitPrice: 1.8269, totalBase: 3.09 },
+      { category: 'Comida', concept: 'Zanahoria Bandeja (Albarán 22/12)', qty: 1, unit: 'bandeja', unitPrice: 0.9615, totalBase: 0.96 },
+      { category: 'Comida', concept: 'Bacalao Lomo Selecto', qty: 1.48, unit: 'kg', unitPrice: 16.2727, totalBase: 24.08 },
+      { category: 'Comida', concept: 'Filete Pez Espada Apolo', qty: 1.47, unit: 'kg', unitPrice: 10.8909, totalBase: 16.01 },
+      { category: 'Comida', concept: 'Pez o Lagartillo de Añojo Ternera', qty: 1.755, unit: 'kg', unitPrice: 15.00, totalBase: 26.33 },
+      { category: 'Comida', concept: 'Cebolla Dulce (Albarán 23/12)', qty: 3.35, unit: 'kg', unitPrice: 1.8269, totalBase: 6.12 },
+      { category: 'Comida', concept: 'Zanahoria Bandeja (Albarán 23/12)', qty: 1, unit: 'bandeja', unitPrice: 1.00, totalBase: 1.00 },
+      { category: 'Comida', concept: 'Almejas Bl. Pacífico 60/80 Castellar 500 g', qty: 2, unit: 'ud', unitPrice: 1.8091, totalBase: 3.62 },
+      { category: 'Comida', concept: 'Cola Langostino Pelado 800 (Albarán 23/12)', qty: 1, unit: 'ud', unitPrice: 9.9818, totalBase: 9.98 },
+      { category: 'Comida', concept: 'Mejillón Media Concha Delfín 350 g (Albarán 23/12)', qty: 1, unit: 'ud', unitPrice: 4.3182, totalBase: 4.32 },
+      { category: 'Comida', concept: 'Patatas Prefritas Tradición Covirán 1 kg', qty: 3, unit: 'ud', unitPrice: 1.9712, totalBase: 5.91 },
+      { category: 'Comida', concept: 'Champiñón Laminado', qty: 2, unit: 'ud', unitPrice: 1.9038, totalBase: 3.81 },
+      { category: 'Comida', concept: 'Uva Blanca Sin Pipas', qty: 3.904, unit: 'kg', unitPrice: 3.8269, totalBase: 14.94 },
+      { category: 'Comida', concept: 'Arándanos Bandeja', qty: 1, unit: 'bandeja', unitPrice: 2.7182, totalBase: 2.72 },
+      { category: 'Comida', concept: 'Caja de Fresas', qty: 1, unit: 'caja', unitPrice: 9.5962, totalBase: 9.60 },
+      { category: 'Comida', concept: 'Limones Extra', qty: 3.05, unit: 'kg', unitPrice: 2.0192, totalBase: 6.16 },
+      { category: 'Comida', concept: 'Ketchup Bote Rojo Orlando 300', qty: 2, unit: 'ud', unitPrice: 1.3636, totalBase: 2.73 },
+      { category: 'Comida', concept: 'Mostaza Bote Amarillo Orlando', qty: 2, unit: 'ud', unitPrice: 1.3545, totalBase: 2.71 },
+      { category: 'Comida', concept: 'Naranja Navelate Jiménez', qty: 3.448, unit: 'kg', unitPrice: 2.0192, totalBase: 6.96 },
+      { category: 'Comida', concept: 'Uva Negra Sin Pepitas', qty: 2.518, unit: 'kg', unitPrice: 3.8269, totalBase: 9.63 },
+      { category: 'Comida', concept: 'Rúcula Diquesi', qty: 1, unit: 'ud', unitPrice: 1.9135, totalBase: 1.91 },
+      { category: 'Comida', concept: 'Queso Natural Philadelphia 200 g', qty: 6, unit: 'ud', unitPrice: 2.0673, totalBase: 12.40 },
+      { category: 'Comida', concept: 'Queso Rallado Polvo Caserío 45 g (Regalo)', qty: 3, unit: 'ud', unitPrice: 0.00, totalBase: 0.00 },
+      { category: 'Comida', concept: 'Canapés Surtido Especiales', qty: 1.3, unit: 'ud', unitPrice: 14.00, totalBase: 18.20 },
+      { category: 'Comida', concept: 'Calabacín Extra', qty: 2.888, unit: 'kg', unitPrice: 2.00, totalBase: 5.78 },
+      { category: 'Comida', concept: 'Tomate Frito El Labrador Aceite Oliva', qty: 2, unit: 'ud', unitPrice: 1.90, totalBase: 3.80 },
+      { category: 'Comida', concept: 'Pastas Spaguetti Garofalo 500 g', qty: 4, unit: 'paq', unitPrice: 1.80, totalBase: 7.20 },
+      { category: 'Comida', concept: 'Cola Langostino Pelado 800 (Albarán 26/12)', qty: 1, unit: 'ud', unitPrice: 9.90, totalBase: 9.90 },
+      { category: 'Comida', concept: 'Mejillón Media Concha Delfín 350 g (Albarán 26/12)', qty: 1, unit: 'ud', unitPrice: 4.30, totalBase: 4.30 },
+      { category: 'Comida', concept: 'Calamar Limpio Pescanova 400 g', qty: 1, unit: 'ud', unitPrice: 5.30, totalBase: 5.30 }
+    ]
+  },
+  doc_1794566489865: {
+    invoiceLabel: 'SUPERMERCADOS KIKI 210/2025FC',
+    provider: 'SUPERMERCADOS KIKI S.L.',
+    date: '18/12/2025',
+    items: [
+      { category: 'Bebida', concept: 'Champán Moët & Chandon 75 cl', qty: 6, unit: 'botella', unitPrice: 33.8843, totalBase: 203.31 },
+      { category: 'Bebida', concept: 'Cerveza Especial Alhambra 33 cl (Pack 4)', qty: 30, unit: 'pack-4', unitPrice: 2.80, totalBase: 84.00 },
+      { category: 'Bebida', concept: 'Cerveza 0.0% Tostada Mahou Bot. 25 cl (Pack 6)', qty: 8, unit: 'pack-6', unitPrice: 2.40, totalBase: 19.20 },
+      { category: 'Bebida', concept: 'Cerveza Mahou Sin Alcohol 25 cl (Pack 6)', qty: 8, unit: 'pack-6', unitPrice: 2.40, totalBase: 19.20 },
+      { category: 'Bebida', concept: 'Vino 5.5 Verdejo Frizzante Yllera 70 cl', qty: 4, unit: 'botella', unitPrice: 5.00, totalBase: 20.00 },
+      { category: 'Bebida', concept: 'Tinto Verano Limón La Casera Lata 33 cl', qty: 24, unit: 'lata', unitPrice: 0.70, totalBase: 16.80 },
+      { category: 'Bebida', concept: 'Tinto Verano Limón S/A La Casera Lata 33 cl', qty: 24, unit: 'lata', unitPrice: 0.70, totalBase: 16.80 },
+      { category: 'Bebida', concept: 'Refresco Zero Coca-Cola Lata 33 cl (Albarán 10/12)', qty: 48, unit: 'lata', unitPrice: 0.65, totalBase: 31.20 },
+      { category: 'Bebida', concept: 'Refresco Zero Coca-Cola Lata 33 cl (Albarán 17/12)', qty: 72, unit: 'lata', unitPrice: 0.65, totalBase: 46.80 },
+      { category: 'Bebida', concept: 'Refresco Coca-Cola Lata 33 cl', qty: 24, unit: 'lata', unitPrice: 0.65, totalBase: 15.60 },
+      { category: 'Bebida', concept: 'Refresco Limón S/Azúcar Nestea Lata 33 cl', qty: 72, unit: 'lata', unitPrice: 0.65, totalBase: 46.80 },
+      { category: 'Bebida', concept: 'Refresco Limón Zero Fanta Lata 33 cl', qty: 24, unit: 'lata', unitPrice: 0.65, totalBase: 15.60 },
+      { category: 'Bebida', concept: 'Bebida Isotónica Naranja Aquarius Lata 33 cl', qty: 24, unit: 'lata', unitPrice: 0.65, totalBase: 15.60 },
+      { category: 'Bebida', concept: 'Tónica Berry Royal Bliss', qty: 4, unit: 'pack', unitPrice: 3.3058, totalBase: 13.22 },
+      { category: 'Bebida', concept: 'Agua Lanjarón 0,33 L', qty: 48, unit: 'botellín', unitPrice: 0.5091, totalBase: 24.44 },
+      { category: 'Bebida', concept: 'Agua Solán de Cabras 33 cl (Albarán 17/12)', qty: 36, unit: 'botellín', unitPrice: 0.45, totalBase: 16.20 },
+      { category: 'Bebida', concept: 'Agua Solán de Cabras 33 cl (Pág. 3)', qty: 108, unit: 'botellín', unitPrice: 0.45, totalBase: 48.60 },
+      { category: 'Bebida', concept: 'Leche Entera Puleva Brik 1 L (Albarán 10/12)', qty: 12, unit: 'brik 1L', unitPrice: 0.90, totalBase: 10.80 },
+      { category: 'Bebida', concept: 'Leche Entera Puleva Brik 1 L (Albarán 16/12)', qty: 6, unit: 'brik 1L', unitPrice: 1.00, totalBase: 6.00 },
+      { category: 'Comida', concept: 'Tomate Pera (Albarán 10/12)', qty: 4.763, unit: 'kg', unitPrice: 1.90, totalBase: 9.05 },
+      { category: 'Comida', concept: 'Tomate de Ensalada', qty: 2.49, unit: 'kg', unitPrice: 2.30, totalBase: 5.73 },
+      { category: 'Comida', concept: 'Plátanos Canarios Super Extras', qty: 0.895, unit: 'kg', unitPrice: 1.80, totalBase: 1.61 },
+      { category: 'Comida', concept: 'Mango Super Extras', qty: 2.68, unit: 'kg', unitPrice: 4.70, totalBase: 12.60 },
+      { category: 'Comida', concept: 'Kiwi Zespri N-Zelanda Granel', qty: 2.20, unit: 'kg', unitPrice: 4.40, totalBase: 9.68 },
+      { category: 'Comida', concept: 'Manzana Ambrosia Extra', qty: 1.16, unit: 'kg', unitPrice: 2.20, totalBase: 2.55 },
+      { category: 'Comida', concept: 'Caqui Persimon Super Extra', qty: 2.35, unit: 'kg', unitPrice: 2.15, totalBase: 5.05 },
+      { category: 'Comida', concept: 'Lechuga Iceberg Pieza', qty: 3, unit: 'ud', unitPrice: 1.2019, totalBase: 3.61 },
+      { category: 'Comida', concept: 'Manzana Nueva Golden Extra', qty: 1.15, unit: 'kg', unitPrice: 1.60, totalBase: 1.84 },
+      { category: 'Comida', concept: 'Cebolla Dulce (Albarán 10/12)', qty: 3.16, unit: 'kg', unitPrice: 1.70, totalBase: 5.37 },
+      { category: 'Comida', concept: 'Huevos Clase M Covirán 12 ud (Albarán 10/12)', qty: 2, unit: 'docena', unitPrice: 3.00, totalBase: 6.00 },
+      { category: 'Comida', concept: 'Queso Azul Covirán Cuña 100 g', qty: 4, unit: 'ud', unitPrice: 1.40, totalBase: 5.60 },
+      { category: 'Comida', concept: 'Pechuga de Pollo Fresca Halal', qty: 1.75, unit: 'kg', unitPrice: 8.20, totalBase: 14.35 },
+      { category: 'Comida', concept: 'Aguacate Extra', qty: 2.10, unit: 'kg', unitPrice: 4.50, totalBase: 9.45 },
+      { category: 'Comida', concept: 'Gamba Pelada 10/30 Kilo', qty: 1, unit: 'kg', unitPrice: 8.00, totalBase: 8.00 },
+      { category: 'Comida', concept: 'Almejas Bl. Pacífico 60/80 Castellar 500 g', qty: 2, unit: 'ud', unitPrice: 1.80, totalBase: 3.60 },
+      { category: 'Comida', concept: 'Bocata Mini', qty: 100, unit: 'ud', unitPrice: 0.22, totalBase: 22.00 },
+      { category: 'Comida', concept: 'Pez Espada Rodaja Covirán 270 g', qty: 4, unit: 'ud', unitPrice: 5.3818, totalBase: 21.53 },
+      { category: 'Comida', concept: 'Coquinas Castellar Vacío 250 g', qty: 2, unit: 'ud', unitPrice: 4.50, totalBase: 9.00 },
+      { category: 'Comida', concept: 'Queso Rallado Cuatro Quesos Covirán 150 g', qty: 4, unit: 'ud', unitPrice: 1.80, totalBase: 7.20 },
+      { category: 'Comida', concept: 'Patata Nueva Saco 5 kg', qty: 4, unit: 'saco 5kg', unitPrice: 2.875, totalBase: 11.50 },
+      { category: 'Comida', concept: 'Aguja de Añojo Halal', qty: 4.385, unit: 'kg', unitPrice: 13.80, totalBase: 60.51 },
+      { category: 'Comida', concept: 'Centro Salmón Ahumado Aceite', qty: 1.56, unit: 'kg', unitPrice: 36.00, totalBase: 56.16 },
+      { category: 'Comida', concept: 'Tomate Pera (Albarán 17/12)', qty: 2.25, unit: 'kg', unitPrice: 1.90, totalBase: 4.28 },
+      { category: 'Comida', concept: 'Pechuga Pavo Natural La Selva', qty: 0.305, unit: 'kg', unitPrice: 17.7273, totalBase: 5.41 },
+      { category: 'Comida', concept: 'Queso Tierno El Ventero Barra', qty: 0.285, unit: 'kg', unitPrice: 12.90, totalBase: 3.68 },
+      { category: 'Comida', concept: 'Cilantro Fresco', qty: 3, unit: 'ud', unitPrice: 1.1818, totalBase: 3.55 },
+      { category: 'Comida', concept: 'Migas de Atún Claro Ortiz 670 g', qty: 1, unit: 'ud', unitPrice: 6.5909, totalBase: 6.59 },
+      { category: 'Comida', concept: 'Lima Bandeja Aprox. 330 g', qty: 3, unit: 'bandeja', unitPrice: 1.80, totalBase: 5.40 },
+      { category: 'Comida', concept: 'Tiras de Bacon ElPozo P-2', qty: 3, unit: 'ud', unitPrice: 1.3636, totalBase: 4.09 },
+      { category: 'Comida', concept: 'Masa Empanada Refrigerada Covirán 280 g', qty: 8, unit: 'ud', unitPrice: 1.7727, totalBase: 14.18 },
+      { category: 'Comida', concept: 'Pisto Murciano El Labrador', qty: 4, unit: 'ud', unitPrice: 2.40, totalBase: 9.60 },
+      { category: 'Comida', concept: 'Aceite Oliva Virgen Extra Coosur 5 L', qty: 1, unit: 'garrafa 5L', unitPrice: 25.00, totalBase: 25.00 },
+      { category: 'Comida', concept: 'Queso Natural Philadelphia 200 g', qty: 2, unit: 'ud', unitPrice: 2.0673, totalBase: 4.13 },
+      { category: 'Comida', concept: 'Huevos Clase M Covirán 12 ud (Albarán 17/12)', qty: 5, unit: 'docena', unitPrice: 3.25, totalBase: 16.25 },
+      { category: 'Comida', concept: 'Rúcula Diquesi', qty: 2, unit: 'ud', unitPrice: 1.90, totalBase: 3.80 },
+      { category: 'Comida', concept: 'Tomate Seco en Aceite', qty: 3, unit: 'ud', unitPrice: 2.2636, totalBase: 6.79 },
+      { category: 'Comida', concept: 'Dátil S/H Borges 100 g', qty: 3, unit: 'ud', unitPrice: 2.3942, totalBase: 7.18 },
+      { category: 'Comida', concept: 'Cebolla Dulce (Albarán 17/12)', qty: 6.26, unit: 'kg', unitPrice: 1.80, totalBase: 11.27 },
+      { category: 'Comida', concept: 'Cebolla Roja Granel', qty: 1.40, unit: 'kg', unitPrice: 1.80, totalBase: 2.52 },
+      { category: 'Comida', concept: 'Queso Perlas R/ Mango El Pastor 125 g', qty: 2, unit: 'ud', unitPrice: 1.8173, totalBase: 3.63 },
+      { category: 'Comida', concept: 'Queso Perlas R/ Frambuesa El Pastor 125 g', qty: 2, unit: 'ud', unitPrice: 1.8173, totalBase: 3.63 },
+      { category: 'Comida', concept: 'Babilla de Ternera Halal', qty: 0.85, unit: 'kg', unitPrice: 16.00, totalBase: 13.60 },
+      { category: 'Comida', concept: 'Palmeritas de Chocolate', qty: 4.01, unit: 'kg', unitPrice: 13.00, totalBase: 52.13 },
+      { category: 'Comida', concept: 'Canapés Surtido Especiales', qty: 2, unit: 'bandeja', unitPrice: 14.0909, totalBase: 28.18 }
+    ]
+  },
+  doc_1794566478618: {
+    invoiceLabel: 'PILSA HOSTELERÍA FAC2510262',
+    provider: 'PILSA HOSTELERÍA TÉCNICA S.L.U',
+    date: '30/12/2025',
+    items: [
+      { category: 'Utensilios', concept: 'Olla para Vino Caliente 7 L (Ref. 313583)', qty: 1, unit: 'ud', unitPrice: 82.70, totalBase: 82.70 }
+    ]
+  },
+  doc_1794566464134: {
+    invoiceLabel: 'MAKRO 039635',
+    provider: 'MAKRO DISTRIBUCIÓN MAYORISTA S.A.',
+    date: '15/12/2025',
+    items: [
+      { category: 'Bebida', concept: 'Vino Tinto Viña Sastre Roble 75 cl', qty: 2, unit: 'botella', unitPrice: 11.25, totalBase: 22.50 },
+      { category: 'Bebida', concept: 'Vino Tinto Antídoto Ribera del Duero 75 cl', qty: 2, unit: 'botella', unitPrice: 14.49, totalBase: 28.98 },
+      { category: 'Bebida', concept: 'Vino Blanco Gilda Verdejo Rueda 75 cl', qty: 6, unit: 'botella', unitPrice: 2.79, totalBase: 16.74 },
+      { category: 'Utensilios', concept: 'Mantel MPRO PP 25mx1 Burdeos', qty: 1, unit: 'rollo', unitPrice: 23.75, totalBase: 23.75 },
+      { category: 'Utensilios', concept: 'Bolsas Basura Azu Aut MPRO 100 L (3x10 ud)', qty: 4, unit: 'rollo', unitPrice: 6.95, totalBase: 27.80 },
+      { category: 'Utensilios', concept: 'Bandeja Palma Ovalada MPRO 35x24 (25 ud)', qty: 3, unit: 'paq', unitPrice: 14.99, totalBase: 44.97 },
+      { category: 'Utensilios', concept: 'Plato Palma Cuadrado MPRO 25x25 (25 ud)', qty: 1, unit: 'paq', unitPrice: 9.69, totalBase: 9.69 },
+      { category: 'Utensilios', concept: 'Cuenco Palma 9,5 cm (25 ud)', qty: 4, unit: 'paq', unitPrice: 6.99, totalBase: 27.96 },
+      { category: 'Utensilios', concept: 'Pinza Bambú Bio Papst 10 cm (50 ud)', qty: 1, unit: 'paq', unitPrice: 7.45, totalBase: 7.45 },
+      { category: 'Utensilios', concept: 'Vaso Cartón Bio Zero 200 ml (50 ud)', qty: 2, unit: 'paq', unitPrice: 6.05, totalBase: 12.10 },
+      { category: 'Utensilios', concept: 'Vaso Cartón Bio Zero 100 ml (50 ud)', qty: 1, unit: 'paq', unitPrice: 4.45, totalBase: 4.45 },
+      { category: 'Utensilios', concept: 'Cono Papel Periódico 12,5x22 cm (50 ud)', qty: 4, unit: 'paq', unitPrice: 5.75, totalBase: 23.00 },
+      { category: 'Comida', concept: 'Bisco Mini Martí 100 g Pasas', qty: 8, unit: 'ud', unitPrice: 1.89, totalBase: 15.12 },
+      { category: 'Comida', concept: 'Pico Campero AOVE 2% MC 850 g', qty: 1, unit: 'paq', unitPrice: 4.25, totalBase: 4.25 },
+      { category: 'Comida', concept: 'Pico Regañá AOVE 2% MC 1 kg', qty: 1, unit: 'paq', unitPrice: 4.75, totalBase: 4.75 },
+      { category: 'Comida', concept: 'Mix Gourmet Rioba 20 g x 50', qty: 2, unit: 'caja', unitPrice: 7.29, totalBase: 14.58 },
+      { category: 'Comida', concept: 'Pan Mini Hamburguesa Roberto 8 ud', qty: 3, unit: 'bolsa', unitPrice: 1.79, totalBase: 5.37 },
+      { category: 'Comida', concept: 'Pan Molde Tramezzino MC 1 kg', qty: 1, unit: 'paq', unitPrice: 6.05, totalBase: 6.05 },
+      { category: 'Comida', concept: 'Lollipops de Foie con Chocolate (18x30 g)', qty: 3, unit: 'bandeja', unitPrice: 34.85, totalBase: 104.55 },
+      { category: 'Comida', concept: 'Suspicolinos Jamón/Queso', qty: 5, unit: 'estuche', unitPrice: 4.45, totalBase: 22.25 },
+      { category: 'Comida', concept: 'Ficelle Mous Pato Cuit 2x250 g', qty: 3, unit: 'ud', unitPrice: 8.39, totalBase: 25.17 },
+      { category: 'Comida', concept: 'Gildas c/ Anchoa Zubelzu 40 ud', qty: 1, unit: 'frasco', unitPrice: 32.38, totalBase: 32.38 },
+      { category: 'Comida', concept: 'Gildas c/ Boquerón Zubelzu 40 ud', qty: 1, unit: 'cubo', unitPrice: 32.38, totalBase: 32.38 },
+      { category: 'Comida', concept: 'Gilda c/ Queso Alb. 40 ud 620 g', qty: 1, unit: 'cubo', unitPrice: 28.35, totalBase: 28.35 },
+      { category: 'Comida', concept: 'Gilda c/ Cecina Alb. 40 ud 620 g', qty: 1, unit: 'cubo', unitPrice: 28.35, totalBase: 28.35 },
+      { category: 'Comida', concept: 'Edulcorante Rioba 150x0,8 g', qty: 1, unit: 'estuche', unitPrice: 2.05, totalBase: 2.05 },
+      { category: 'Comida', concept: 'Pétalos Negros Sal 300 g', qty: 2, unit: 'ud', unitPrice: 4.39, totalBase: 8.78 },
+      { category: 'Otros', concept: 'Descuentos "Compra Más Paga Menos" (Makro 039635)', qty: 1, unit: 'dto', unitPrice: -9.24, totalBase: -9.24 }
+    ]
+  },
+  doc_1794566450250: {
+    invoiceLabel: 'MAKRO 054891',
+    provider: 'MAKRO DISTRIBUCIÓN MAYORISTA S.A.',
+    date: '17/12/2025',
+    items: [
+      { category: 'Utensilios', concept: 'Abrebotellas Plano Aro 11 cm', qty: 6, unit: 'ud', unitPrice: 1.95, totalBase: 11.70 },
+      { category: 'Comida', concept: 'Peta Crispy Neutro Sosa 700 g', qty: 1, unit: 'bote', unitPrice: 39.39, totalBase: 39.39 },
+      { category: 'Comida', concept: 'Bombón Lindor Surtido Bag 1 kg (Promo 3x2 aplicada)', qty: 3, unit: 'bolsa 1kg', unitPrice: 49.55, totalBase: 99.10 },
+      { category: 'Comida', concept: 'Turrón Praliné Trufa Lacasa 225 g', qty: 1, unit: 'ud', unitPrice: 4.59, totalBase: 4.59 },
+      { category: 'Comida', concept: 'Turrón Praliné Naranja Lacasa 225 g', qty: 1, unit: 'ud', unitPrice: 5.41, totalBase: 5.41 },
+      { category: 'Comida', concept: 'Turrón Jijona 1880 250 g', qty: 1, unit: 'ud', unitPrice: 11.09, totalBase: 11.09 },
+      { category: 'Comida', concept: 'Turrón Alicante 1880 250 g', qty: 1, unit: 'ud', unitPrice: 11.09, totalBase: 11.09 },
+      { category: 'Comida', concept: 'Praliné 3 Chocolates A. Xixona 150 g', qty: 1, unit: 'ud', unitPrice: 2.40, totalBase: 2.40 },
+      { category: 'Comida', concept: 'Turrón Finísimo Almendro 160 g', qty: 1, unit: 'ud', unitPrice: 4.99, totalBase: 4.99 },
+      { category: 'Comida', concept: 'Turrón Praliné Café Lacasa 225 g', qty: 1, unit: 'ud', unitPrice: 4.09, totalBase: 4.09 },
+      { category: 'Comida', concept: 'Turrón Jijona Picó 200 g', qty: 1, unit: 'ud', unitPrice: 2.30, totalBase: 2.30 },
+      { category: 'Comida', concept: 'Turrón Blando Almendro 250 g', qty: 1, unit: 'ud', unitPrice: 6.19, totalBase: 6.19 },
+      { category: 'Otros', concept: 'Descuento "Compra Más Paga Menos" (Makro 054891)', qty: 1, unit: 'dto', unitPrice: -1.20, totalBase: -1.20 }
+    ]
+  },
+  doc_1794566436034: {
+    invoiceLabel: 'M TERESA 550 (ARMIFLOR)',
+    provider: 'ARMIFLOR FLORES CON AMOR',
+    date: '16/12/2025',
+    items: [
+      { category: 'Otros', concept: 'Violteros (Decoración Floral)', qty: 6, unit: 'ud', unitPrice: 15.00, totalBase: 90.00 },
+      { category: 'Otros', concept: 'Centro de Mesa Floral', qty: 1, unit: 'ud', unitPrice: 80.00, totalBase: 80.00 }
+    ]
+  },
+  doc_1794566423205: {
+    invoiceLabel: 'AL CORTE GOURMET 25/20000019',
+    provider: 'EDUARDO MANUEL SOLER GARCÍA (AL CORTE GOURMET)',
+    date: '16/12/2025',
+    items: [
+      { category: 'Comida', concept: 'Queso Manchego Curado', qty: 3.236, unit: 'kg', unitPrice: 27.50, totalBase: 85.57 },
+      { category: 'Comida', concept: 'Queso Manchego Semicurado', qty: 3.01, unit: 'kg', unitPrice: 24.95, totalBase: 72.21 },
+      { category: 'Comida', concept: 'Queso Roquefort', qty: 0.56, unit: 'kg', unitPrice: 39.00, totalBase: 21.00 },
+      { category: 'Comida', concept: 'Queso Stilton', qty: 0.562, unit: 'kg', unitPrice: 53.00, totalBase: 28.64 },
+      { category: 'Comida', concept: 'Cuña Morbier', qty: 5, unit: 'ud', unitPrice: 9.90, totalBase: 47.60 },
+      { category: 'Comida', concept: 'Camembert Calvados', qty: 4, unit: 'ud', unitPrice: 9.95, totalBase: 38.27 },
+      { category: 'Comida', concept: 'Queso Brie Arándanos', qty: 1.366, unit: 'kg', unitPrice: 36.90, totalBase: 48.47 },
+      { category: 'Comida', concept: 'Lomito Bellota 100%', qty: 1.056, unit: 'kg', unitPrice: 89.95, totalBase: 86.35 },
+      { category: 'Comida', concept: 'Chorizo Bellota 100%', qty: 1.252, unit: 'kg', unitPrice: 29.95, totalBase: 34.09 },
+      { category: 'Comida', concept: 'Salchichón Bellota 100%', qty: 1.434, unit: 'kg', unitPrice: 29.95, totalBase: 39.05 },
+      { category: 'Comida', concept: 'Sobrasada Negra D.O.', qty: 1.114, unit: 'kg', unitPrice: 33.95, totalBase: 34.38 },
+      { category: 'Comida', concept: 'Picadillo Ibérico', qty: 9, unit: 'ud', unitPrice: 3.00, totalBase: 24.55 }
+    ]
+  },
+  doc_1794566409132: {
+    invoiceLabel: 'AL CORTE GOURMET 25/20000018',
+    provider: 'EDUARDO MANUEL SOLER GARCÍA (AL CORTE GOURMET)',
+    date: '10/12/2025',
+    items: [
+      { category: 'Comida', concept: 'Queso Manchego Semicurado', qty: 1.38, unit: 'kg', unitPrice: 24.95, totalBase: 33.11 },
+      { category: 'Comida', concept: 'Jamón Cebo Campo', qty: 1.072, unit: 'kg', unitPrice: 92.95, totalBase: 90.58 }
+    ]
+  },
+  doc_1794566397210: {
+    invoiceLabel: 'AL CORTE GOURMET 25/20000021',
+    provider: 'EDUARDO MANUEL SOLER GARCÍA (AL CORTE GOURMET)',
+    date: '29/12/2025',
+    items: [
+      { category: 'Comida', concept: 'Queso Manchego Curado', qty: 3.202, unit: 'kg', unitPrice: 27.50, totalBase: 84.67 },
+      { category: 'Comida', concept: 'Queso Manchego Semicurado', qty: 3.07, unit: 'kg', unitPrice: 24.95, totalBase: 73.65 },
+      { category: 'Comida', concept: 'Lomo Bellota 100%', qty: 1.056, unit: 'kg', unitPrice: 74.50, totalBase: 86.02 },
+      { category: 'Comida', concept: 'Chorizo Bellota 100%', qty: 1.252, unit: 'kg', unitPrice: 29.95, totalBase: 31.58 },
+      { category: 'Comida', concept: 'Salchichón Bellota 100%', qty: 1.434, unit: 'kg', unitPrice: 29.95, totalBase: 40.46 }
+    ]
+  },
+  doc_1794566384603: {
+    invoiceLabel: 'DISTRIBUCIONES PLATA GRANADA 1041486',
+    provider: 'DISTRIBUCIONES PLATA GRANADA S.L.',
+    date: '15/12/2025',
+    items: [
+      { category: 'Bebida', concept: 'Pacharán Zoco 1 L', qty: 2, unit: 'botella 1L', unitPrice: 8.39, totalBase: 16.78 },
+      { category: 'Bebida', concept: 'Licor Sabery Mora S/A 70 cl', qty: 2, unit: 'botella', unitPrice: 1.60, totalBase: 3.20 },
+      { category: 'Bebida', concept: 'Licor Sabery Manzana Verde S/A 70 cl', qty: 2, unit: 'botella', unitPrice: 1.60, totalBase: 3.20 },
+      { category: 'Bebida', concept: 'Licor Sabery Melocotón S/A 70 cl', qty: 2, unit: 'botella', unitPrice: 1.60, totalBase: 3.20 },
+      { category: 'Bebida', concept: 'Espumoso Louis Perdrier Brut Excel 75 cl (Línea 1)', qty: 1, unit: 'botella', unitPrice: 5.75, totalBase: 5.75 },
+      { category: 'Bebida', concept: 'Espumoso Louis Perdrier Brut Excel 75 cl (Línea 2)', qty: 1, unit: 'botella', unitPrice: 5.75, totalBase: 5.75 },
+      { category: 'Bebida', concept: 'Aperitivo Aperol Barbieri 1 L (Línea 1)', qty: 1, unit: 'botella 1L', unitPrice: 12.09, totalBase: 12.09 },
+      { category: 'Bebida', concept: 'Aperitivo Aperol Barbieri 1 L (Línea 2)', qty: 1, unit: 'botella 1L', unitPrice: 12.09, totalBase: 12.09 },
+      { category: 'Comida', concept: 'Azúcar Azucarera 50 sobres x 6 g (300 g)', qty: 1, unit: 'ud', unitPrice: 1.19, totalBase: 1.19 },
+      { category: 'Comida', concept: 'Torreznos Tendilla Cb. 1 kg', qty: 1, unit: 'ud', unitPrice: 11.65, totalBase: 11.65 },
+      { category: 'Comida', concept: 'Gominolas Fini Little Mix S/GL Cb. 1,9 kg', qty: 1, unit: 'cubo', unitPrice: 10.89, totalBase: 10.89 },
+      { category: 'Comida', concept: 'Gominolas Fini Little Mix Cb. 1,9 kg', qty: 1, unit: 'cubo', unitPrice: 10.89, totalBase: 10.89 },
+      { category: 'Comida', concept: 'Nueces Rey Plata Peladas Cuartos 1 kg', qty: 1, unit: 'bolsa 1kg', unitPrice: 11.39, totalBase: 11.39 },
+      { category: 'Comida', concept: 'Aceitunas Plata Gourmet Verdi Chupadeo 2,5 kg', qty: 1, unit: 'caja', unitPrice: 6.09, totalBase: 6.09 },
+      { category: 'Comida', concept: 'Mantecados Patriarca Chocolate Bol. 500 g', qty: 1, unit: 'bolsa', unitPrice: 2.95, totalBase: 2.95 },
+      { category: 'Comida', concept: 'Polvorones Patriarca Almendra Moñ. Bol. 500 g', qty: 1, unit: 'bolsa', unitPrice: 3.75, totalBase: 3.75 },
+      { category: 'Comida', concept: 'Alfajores Patriarca Almendra Bol. 500 g', qty: 1, unit: 'bolsa', unitPrice: 4.69, totalBase: 4.69 },
+      { category: 'Comida', concept: 'Mantecados Patriarca Caseros Bol. 500 g', qty: 1, unit: 'bolsa', unitPrice: 3.25, totalBase: 3.25 },
+      { category: 'Comida', concept: 'Bombón Ferrero Rocher 24 ud 300 g', qty: 4, unit: 'caja', unitPrice: 7.99, totalBase: 31.96 },
+      { category: 'Comida', concept: 'Cóctel Alhambra Frutos Secos Hostelería 2,5 kg', qty: 1, unit: 'caja', unitPrice: 9.59, totalBase: 9.59 },
+      { category: 'Comida', concept: 'Almendra Rey Plata Com. Repelada Tostada 1 kg', qty: 1, unit: 'bolsa 1kg', unitPrice: 11.90, totalBase: 11.90 },
+      { category: 'Comida', concept: 'Danielitos 1 kg aprox. (Línea 1)', qty: 2, unit: 'ud', unitPrice: 10.49, totalBase: 20.98 },
+      { category: 'Comida', concept: 'Danielitos 1 kg aprox. (Línea 2)', qty: 1, unit: 'ud', unitPrice: 10.49, totalBase: 10.49 },
+      { category: 'Comida', concept: 'Surtido Patriarca Clásico 1,6 kg', qty: 2, unit: 'caja', unitPrice: 11.55, totalBase: 23.10 }
+    ]
+  },
+  doc_1794566359165: {
+    invoiceLabel: 'PANADERÍA SALVADOR (ALICIA CASAS AZOR) I 458',
+    provider: 'PANADERÍA SALVADOR (ALICIA CASAS AZOR)',
+    date: '19/12/2025',
+    items: [
+      { category: 'Comida', concept: 'Salaíllas', qty: 200, unit: 'ud', unitPrice: 0.28, totalBase: 56.00 },
+      { category: 'Comida', concept: 'Kilos de Salaíllos Brillo', qty: 2, unit: 'kg', unitPrice: 18.00, totalBase: 36.00 }
+    ]
+  }
+};
 
 var DocsModule = {
   idbName: 'navidad2026_docs_idb',
@@ -16,10 +371,18 @@ var DocsModule = {
   pdfJsLoaded: false,
   tesseractLoaded: false,
 
-  //Filtros locales de la vista de documentos
+  // Subvista activa dentro de Facturas: 'docs' (tarjetas PDF) o 'items' (listado por Bebida/Utensilios/Comida/Otros)
+  docsSubView: 'docs',
+
+  // Filtros locales de la vista de documentos y listado de artículos
   docFilters: {
     year: 'ALL',
-    docType: 'ALL'
+    docType: 'ALL',
+    itemCategory: 'Bebida',
+    itemDocId: 'ALL',
+    itemSearch: '',
+    groupSameItems: true,
+    showItemDates: true
   },
 
   // Estado del visualizador interactivo
@@ -602,9 +965,8 @@ var DocsModule = {
       App.filters.sector !== 'ALL' ? App.filters.sector : App.getUserById(App.activeUserId).sector;
 
     body.innerHTML = `
-      ${
-        !App.ghToken
-          ? `
+      ${!App.ghToken
+        ? `
         <div style="margin-bottom:12px;padding:10px 14px;border-radius:10px;background:#fef3c7;border:1.5px solid #f59e0b;color:#92400e;font-size:12.5px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
           <div>
             ⚠️ <strong>Falta el PIN en este dispositivo:</strong> Si guardas sin PIN, la factura solo se verá en tu ordenador hasta que actives el PIN.
@@ -614,7 +976,7 @@ var DocsModule = {
           </button>
         </div>
       `
-          : ''
+        : ''
       }
       <div class="doc-dropzone" onclick="document.getElementById('doc-file-input').click()"
         ondragover="event.preventDefault();this.classList.add('dragover');"
@@ -988,6 +1350,506 @@ var DocsModule = {
     App.render();
   },
 
+  setDocsSubView(subView) {
+    this.docsSubView = subView === 'items' ? 'items' : 'docs';
+    App.render();
+  },
+
+  setItemFilter(key, val) {
+    this.docFilters[key] = val;
+    App.render();
+  },
+
+  classifyItemCategory(conceptText = '') {
+    const t = String(conceptText || '').toLowerCase();
+    if (
+      /\b(vino|champan|champán|cava|espumoso|cerveza|sidra|ron|ginebra|whisky|whiskey|licor|pacharan|pacharán|aperitivo|aperol|tinto verano|refresco|coca ?cola|fanta|nestea|aquarius|tonica|tónica|agua|leche|bebida de soja|zumo|zumos|cafe|café|infusion|infusión)\b/.test(
+        t
+      )
+    ) {
+      return 'Bebida';
+    }
+    if (
+      /\b(copa|copas|vaso|vasos|servilleta|servilletas|bolsa|bolsas|brocheta|brochetas|pincho|pinchos|barquilla|barquillas|pajita|pajitas|olla|mantel|manteles|bandeja|bandejas|plato|platos|cuenco|cuencos|pinza|pinzas|cono papel|abrebotellas|cuchara|tenedor|cuchillo|menaje|cubierto)\b/.test(
+        t
+      )
+    ) {
+      return 'Utensilios';
+    }
+    if (
+      /\b(violtero|centro mesa|centro de mesa|descuento|compra más paga menos|flores|decoracion|decoración|guirnalda|photocall)\b/.test(
+        t
+      )
+    ) {
+      return 'Otros';
+    }
+    return 'Comida';
+  },
+
+  parseSummaryLineItems(doc) {
+    const lines = String((doc && doc.summary) || '')
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter((l) => l.startsWith('•'));
+
+    const items = [];
+    for (const raw of lines) {
+      const clean = raw.replace(/^•\s*/, '').trim();
+      if (!clean || clean.length < 4) continue;
+      if (/^(suma anterior|total|subtotal|base imp|vencimiento|forma de pago|reg\.|entidad:|oficina)/i.test(clean)) {
+        continue;
+      }
+      if (!/[a-zA-Z]{3,}/.test(clean)) continue;
+      items.push({
+        category: this.classifyItemCategory(clean),
+        concept: clean,
+        qty: null,
+        unit: '',
+        unitPrice: null,
+        totalBase: null
+      });
+    }
+    return items;
+  },
+
+  getAllCategorizedItems() {
+    const allDocs = (App.db && App.db.documents) || [];
+    const result = [];
+
+    for (const doc of allDocs) {
+      if (!doc) continue;
+      const preset = HISTORICAL_INVOICE_ITEMS_2025[doc.id];
+      const sourceItems = preset ? preset.items : this.parseSummaryLineItems(doc);
+      const invoiceLabel = (preset && preset.invoiceLabel) || doc.title;
+      const provider = (preset && preset.provider) || doc.providerName || 'Proveedor';
+      const date = (preset && preset.date) || doc.year || '2025';
+
+      for (const it of sourceItems) {
+        result.push({
+          docId: doc.id,
+          invoiceLabel,
+          provider,
+          date,
+          category: it.category || this.classifyItemCategory(it.concept),
+          concept: it.concept,
+          qty: it.qty,
+          unit: it.unit || '',
+          unitPrice: it.unitPrice,
+          totalBase: it.totalBase
+        });
+      }
+    }
+
+    return result;
+  },
+
+  getFilteredCategorizedItems() {
+    const allItems = this.getAllCategorizedItems();
+    const cat = this.docFilters.itemCategory || 'ALL';
+    const docId = this.docFilters.itemDocId || 'ALL';
+    const q = (this.docFilters.itemSearch || '').toLowerCase().trim();
+
+    return allItems.filter((it) => {
+      if (cat !== 'ALL' && it.category !== cat) return false;
+      if (docId !== 'ALL' && it.docId !== docId) return false;
+      if (q) {
+        const hay = `${it.concept} ${it.invoiceLabel} ${it.provider} ${it.category}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  },
+
+  formatShortDate(dateStr = '') {
+    const m = String(dateStr).match(/(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/);
+    if (!m) return String(dateStr || '').trim();
+    return `${m[1].padStart(2, '0')}/${m[2].padStart(2, '0')}`;
+  },
+
+  normalizeConceptForGroup(concept = '') {
+    return String(concept || '')
+      .replace(/\s*\((?:Albar[aá]n|L[ií]nea|P[aá]g\.?)\s*[^)]*\)/gi, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  },
+
+  extractDateFromItem(it) {
+    const m = String(it.concept || '').match(/Albar[aá]n\s+(\d{1,2}\/\d{1,2})/i);
+    if (m) return m[1];
+    return this.formatShortDate(it.date);
+  },
+
+  getDisplayItems() {
+    const filtered = this.getFilteredCategorizedItems();
+    if (!this.docFilters.groupSameItems) {
+      return filtered.map((it) => ({
+        ...it,
+        shortProvider: this.formatShortProvider(it.provider, it.invoiceLabel),
+        datesText: this.extractDateFromItem(it)
+      }));
+    }
+
+    const groups = new Map();
+    for (const it of filtered) {
+      const cleanName = this.normalizeConceptForGroup(it.concept);
+      const key = `${it.category}::${cleanName.toLowerCase()}::${(it.unit || '').toLowerCase()}`;
+      const shortProv = this.formatShortProvider(it.provider, it.invoiceLabel);
+      const shortDate = this.extractDateFromItem(it);
+
+      if (!groups.has(key)) {
+        groups.set(key, {
+          ...it,
+          concept: cleanName,
+          qty: it.qty != null ? Number(it.qty) : null,
+          totalBase: it.totalBase != null ? Number(it.totalBase) : null,
+          providersSet: new Set([shortProv]),
+          datesSet: new Set(shortDate ? [shortDate] : []),
+          docIds: [it.docId]
+        });
+      } else {
+        const g = groups.get(key);
+        if (it.qty != null) {
+          g.qty = (g.qty || 0) + Number(it.qty);
+        }
+        if (it.totalBase != null) {
+          g.totalBase = (g.totalBase || 0) + Number(it.totalBase);
+        }
+        if (g.qty && g.totalBase != null && g.qty > 0) {
+          g.unitPrice = g.totalBase / g.qty;
+        }
+        if (shortProv) g.providersSet.add(shortProv);
+        if (shortDate) g.datesSet.add(shortDate);
+        if (it.docId && !g.docIds.includes(it.docId)) g.docIds.push(it.docId);
+      }
+    }
+
+    return Array.from(groups.values()).map((g) => ({
+      ...g,
+      shortProvider: Array.from(g.providersSet).join(', '),
+      datesText: Array.from(g.datesSet).sort().join(', ')
+    }));
+  },
+
+  exportItemsCsv() {
+    const items = this.getDisplayItems();
+    const showDates = !!this.docFilters.showItemDates;
+    const headers = ['Categoría', 'Artículo / Producto', 'Cantidad', 'Unidad', 'Precio Unit. (€)', 'Importe Base (€)', 'Supermercado / Proveedor'];
+    if (showDates) headers.push('Fechas de Compra');
+    const esc = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+    const rows = items.map((it) => {
+      const row = [
+        it.category,
+        it.concept,
+        it.qty != null ? String(Number(it.qty.toFixed ? it.qty.toFixed(3) : it.qty)).replace('.', ',') : '',
+        it.unit || '',
+        it.unitPrice != null ? Number(it.unitPrice).toFixed(2).replace('.', ',') : '',
+        it.totalBase != null ? Number(it.totalBase).toFixed(2).replace('.', ',') : '',
+        it.shortProvider || this.formatShortProvider(it.provider, it.invoiceLabel)
+      ];
+      if (showDates) row.push(it.datesText || '');
+      return row;
+    });
+    const csv = '\uFEFF' + [headers, ...rows].map((r) => r.map(esc).join(';')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `navidad2026_articulos_${(this.docFilters.itemCategory || 'todos').toLowerCase()}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  },
+
+  formatShortProvider(provider = '', invoiceLabel = '') {
+    const raw = `${provider} ${invoiceLabel}`.toLowerCase();
+    if (raw.includes('kiki')) return 'Supermercados Kiki';
+    if (raw.includes('makro')) return 'Makro';
+    if (raw.includes('yelow') || raw.includes('yellow')) return 'Yellow Cash';
+    if (raw.includes('plata granada')) return 'Plata Granada';
+    if (raw.includes('corte gourmet') || raw.includes('soler')) return 'Al Corte Gourmet';
+    if (raw.includes('pilsa')) return 'Pilsa Hostelería';
+    if (raw.includes('armiflor') || raw.includes('teresa')) return 'Armiflor';
+    if (raw.includes('salvador') || raw.includes('alicia casas')) return 'Panadería Salvador';
+    return String(provider || invoiceLabel || 'Proveedor')
+      .replace(/\b(S\.L\.U|S\.L\.|S\.A\.|SL|SA)\b/gi, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 24);
+  },
+
+  buildItemsPrintHtml() {
+    const items = this.getDisplayItems();
+    const curCat = this.docFilters.itemCategory || 'ALL';
+    const docId = this.docFilters.itemDocId || 'ALL';
+    const q = (this.docFilters.itemSearch || '').trim();
+    const showDates = !!this.docFilters.showItemDates;
+    const allDocs = (App.db && App.db.documents) || [];
+    const selectedDoc = docId !== 'ALL' ? allDocs.find((d) => d.id === docId) : null;
+
+    const totalImporte = items.reduce((acc, i) => acc + (Number(i.totalBase) || 0), 0);
+    const totalQty = items.reduce((acc, i) => acc + (Number(i.qty) > 0 ? Number(i.qty) : 0), 0);
+
+    const catLabel = curCat === 'ALL' ? 'Todas (Bebida, Utensilios, Comida, Otros)' : curCat;
+    const filterParts = [`Categoría: ${catLabel}`];
+    if (this.docFilters.groupSameItems) filterParts.push('Vista: Agrupada (1 línea/artículo)');
+    if (selectedDoc) filterParts.push(`Factura: ${selectedDoc.title}`);
+    if (q) filterParts.push(`Búsqueda: "${q}"`);
+
+    const showCatCol = curCat === 'ALL';
+    const nowStr = new Date().toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' });
+    const activeUser = App.getUserById(App.activeUserId);
+
+    return `
+      <div class="print-header">
+        <div>
+          <div class="print-title">FIESTA EMPRESARIAL DE NAVIDAD 2026 · 18 DICIEMBRE</div>
+          <div class="print-subtitle">LISTADO DE ARTÍCULOS DE FACTURAS · ${App.escapeHtml(catLabel.toUpperCase())}</div>
+        </div>
+        <div class="print-meta">
+          <div>Impreso por: <strong>${App.escapeHtml(activeUser.name)} (${App.escapeHtml(activeUser.sector)})</strong></div>
+          <div>Fecha: ${nowStr}</div>
+        </div>
+      </div>
+      <div class="print-filter-banner">
+        <strong>FILTROS ACTIVOS EN ESTA HOJA:</strong> ${App.escapeHtml(filterParts.join('  |  '))}
+      </div>
+      <div class="print-summary-strip">
+        <span>Total Líneas: ${items.length}</span>
+        <span>Cant. Sumada: ${totalQty % 1 === 0 ? totalQty : totalQty.toFixed(2)}</span>
+        <span>Base Imponible Total: ${App.formatCurrency(totalImporte)}</span>
+      </div>
+      <table class="print-table" style="font-size:7.6pt;">
+        <thead>
+          <tr>
+            <th style="width:18px;padding:3px 4px;">OK</th>
+            ${showCatCol ? '<th style="padding:3px 4px;">Cat.</th>' : ''}
+            <th style="padding:3px 4px;">Artículo / Producto</th>
+            <th style="padding:3px 4px;">Cant.</th>
+            <th style="padding:3px 4px;">P. Unit</th>
+            <th style="padding:3px 4px;">Importe</th>
+            <th style="padding:3px 4px;">Supermercado${showDates ? ' · Fechas' : ''}</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${items
+        .map(
+          (it) => `
+            <tr>
+              <td style="padding:2.5px 4px;"><span class="print-check-box"></span></td>
+              ${showCatCol ? `<td style="padding:2.5px 4px;white-space:nowrap;">${App.escapeHtml(it.category)}</td>` : ''}
+              <td style="padding:2.5px 4px;${curCat !== 'ALL' ? 'white-space:nowrap;' : ''}"><strong>${App.escapeHtml(it.concept)}</strong></td>
+              <td style="padding:2.5px 4px;white-space:nowrap;">${it.qty != null ? `${Number(it.qty.toFixed ? it.qty.toFixed(3) : it.qty)} ${App.escapeHtml(it.unit)}` : '—'}</td>
+              <td style="padding:2.5px 4px;white-space:nowrap;text-align:right;">${it.unitPrice != null ? App.formatCurrency(it.unitPrice) : '—'}</td>
+              <td style="padding:2.5px 4px;white-space:nowrap;text-align:right;"><strong>${it.totalBase != null ? App.formatCurrency(it.totalBase) : '—'}</strong></td>
+              <td style="padding:2.5px 4px;white-space:nowrap;">${App.escapeHtml(it.shortProvider)}${showDates && it.datesText ? ` <span style="color:#444;">(${App.escapeHtml(it.datesText)})</span>` : ''}</td>
+            </tr>
+          `
+        )
+        .join('')}
+        </tbody>
+      </table>
+      <div class="print-footer">
+        <span>Fiesta Empresarial de Navidad · 18 de Diciembre de 2026 (Instalaciones Propias)</span>
+        <span>Listado de Facturas Adjuntas · Control de Equipo (TeTe · Bea · Leli · Jose)</span>
+      </div>
+    `;
+  },
+
+  printItemsCatalog() {
+    const printEl = document.getElementById('print-document');
+    if (printEl) {
+      printEl.innerHTML = this.buildItemsPrintHtml();
+    }
+    window.print();
+  },
+
+  renderItemsCatalogHtml(isEmbeddedMobile = false) {
+    const allItems = this.getAllCategorizedItems();
+    const filtered = this.getDisplayItems();
+    const allDocs = (App.db && App.db.documents) || [];
+    const isGrouped = !!this.docFilters.groupSameItems;
+    const showDates = !!this.docFilters.showItemDates;
+
+    const counts = {
+      ALL: allItems.length,
+      Bebida: allItems.filter((i) => i.category === 'Bebida').length,
+      Utensilios: allItems.filter((i) => i.category === 'Utensilios').length,
+      Comida: allItems.filter((i) => i.category === 'Comida').length,
+      Otros: allItems.filter((i) => i.category === 'Otros').length
+    };
+
+    const totalImporte = filtered.reduce((acc, i) => acc + (Number(i.totalBase) || 0), 0);
+    const totalQty = filtered.reduce((acc, i) => acc + (Number(i.qty) > 0 ? Number(i.qty) : 0), 0);
+
+    const catBadge = (cat) => {
+      const styles = {
+        Bebida: 'background:#dbeafe;color:#1e40af;border:1px solid #93c5fd;',
+        Utensilios: 'background:#f3e8ff;color:#6b21a8;border:1px solid #d8b4fe;',
+        Comida: 'background:#dcfce7;color:#166534;border:1px solid #86efac;',
+        Otros: 'background:#fef3c7;color:#92400e;border:1px solid #fcd34d;'
+      };
+      const icons = { Bebida: '🥤', Utensilios: '🥄', Comida: '🍽️', Otros: '📦' };
+      return `<span class="badge" style="${styles[cat] || ''}">${icons[cat] || '📌'} ${cat}</span>`;
+    };
+
+    const curCat = this.docFilters.itemCategory || 'ALL';
+
+    return `
+      <div class="panel-card" style="margin-bottom:14px;padding:14px 16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <div>
+            <div style="font-weight:900;font-size:15.5px;color:var(--text-main);">
+              🧾 Desglose de Compras por Categoría (${filtered.length} líneas)
+            </div>
+            <div style="font-size:12px;color:var(--text-muted);">
+              Lectura completa de las facturas adjuntas · Filtra al instante por Bebida, Utensilios, Comida u Otros.
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <span class="badge" style="background:var(--bg-subtle);color:var(--text-main);border:1px solid var(--border-strong);padding:6px 10px;font-size:12px;">
+              📦 Cant. sumada: <strong>${totalQty % 1 === 0 ? totalQty : totalQty.toFixed(2)}</strong>
+            </span>
+            <span class="badge" style="background:#dcfce7;color:#166534;border:1px solid #86efac;padding:6px 10px;font-size:12px;">
+              💶 Base Imponible: <strong>${App.formatCurrency(totalImporte)}</strong>
+            </span>
+            ${!isEmbeddedMobile
+        ? `<button type="button" class="btn btn-secondary btn-sm" onclick="DocsModule.exportItemsCsv()">
+                📊 Exportar Listado CSV
+              </button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="DocsModule.printItemsCatalog()">
+                🖨️ Imprimir Lista
+              </button>`
+        : ''
+      }
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+          <button type="button" class="pill-btn ${curCat === 'ALL' ? 'active' : ''}" onclick="DocsModule.setItemFilter('itemCategory', 'ALL')">
+            Todos (${counts.ALL})
+          </button>
+          <button type="button" class="pill-btn ${curCat === 'Bebida' ? 'active' : ''}" style="${curCat === 'Bebida' ? 'background:#2563eb;border-color:#2563eb;color:#fff;' : ''}" onclick="DocsModule.setItemFilter('itemCategory', 'Bebida')">
+            🥤 Bebida (${counts.Bebida})
+          </button>
+          <button type="button" class="pill-btn ${curCat === 'Utensilios' ? 'active' : ''}" style="${curCat === 'Utensilios' ? 'background:#7e22ce;border-color:#7e22ce;color:#fff;' : ''}" onclick="DocsModule.setItemFilter('itemCategory', 'Utensilios')">
+            🥄 Utensilios (${counts.Utensilios})
+          </button>
+          <button type="button" class="pill-btn ${curCat === 'Comida' ? 'active' : ''}" style="${curCat === 'Comida' ? 'background:#15803d;border-color:#15803d;color:#fff;' : ''}" onclick="DocsModule.setItemFilter('itemCategory', 'Comida')">
+            🍽️ Comida (${counts.Comida})
+          </button>
+          <button type="button" class="pill-btn ${curCat === 'Otros' ? 'active' : ''}" style="${curCat === 'Otros' ? 'background:#b45309;border-color:#b45309;color:#fff;' : ''}" onclick="DocsModule.setItemFilter('itemCategory', 'Otros')">
+            📦 Otros (${counts.Otros})
+          </button>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <input
+            type="search"
+            class="search-input"
+            style="flex:1;min-width:200px;"
+            placeholder="🔍 Buscar bebida, vino, cerveza, copa, queso..."
+            value="${App.escapeHtml(this.docFilters.itemSearch || '')}"
+            oninput="DocsModule.setItemFilter('itemSearch', this.value)"
+          />
+          <select class="select-filter" onchange="DocsModule.setItemFilter('itemDocId', this.value)">
+            <option value="ALL" ${this.docFilters.itemDocId === 'ALL' ? 'selected' : ''}>📄 Todas las Facturas (${allDocs.length})</option>
+            ${allDocs.map((d) => `<option value="${d.id}" ${this.docFilters.itemDocId === d.id ? 'selected' : ''}>${App.escapeHtml(d.title)}</option>`).join('')}
+          </select>
+          <button type="button" class="pill-btn ${isGrouped ? 'active' : ''}" style="${isGrouped ? 'background:#0f172a;border-color:#0f172a;color:#fff;' : ''}" onclick="DocsModule.setItemFilter('groupSameItems', !DocsModule.docFilters.groupSameItems)" title="Sumar los mismos productos en una sola línea">
+            ${isGrouped ? '🔗 Agrupado (1 línea)' : '📄 Sin agrupar'}
+          </button>
+          <button type="button" class="pill-btn ${showDates ? 'active' : ''}" style="${showDates ? 'background:#2563eb;border-color:#2563eb;color:#fff;' : ''}" onclick="DocsModule.setItemFilter('showItemDates', !DocsModule.docFilters.showItemDates)" title="Mostrar u ocultar en la misma línea las fechas de compra">
+            📅 ${showDates ? 'Con fechas' : 'Sin fechas'}
+          </button>
+        </div>
+      </div>
+
+      ${filtered.length === 0
+        ? `
+        <div class="panel-card" style="padding:32px 20px;text-align:center;">
+          <div style="font-weight:800;font-size:15px;">No hay artículos que coincidan con ese filtro</div>
+        </div>
+      `
+        : isEmbeddedMobile
+          ? `
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          ${filtered
+            .map(
+              (it) => `
+            <div class="panel-card" style="padding:11px 13px;margin-bottom:0;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                <div style="font-weight:800;font-size:14px;color:var(--text-main);line-height:1.3;">
+                  ${App.escapeHtml(it.concept)}
+                </div>
+                <span style="white-space:nowrap;font-weight:900;color:var(--brand-primary);font-size:14px;">
+                  ${it.totalBase != null ? App.formatCurrency(it.totalBase) : '—'}
+                </span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:12px;color:var(--text-muted);">
+                <div>
+                  ${curCat === 'ALL' ? `${catBadge(it.category)} · ` : ''}
+                  <strong>${it.qty != null ? `${Number(it.qty.toFixed ? it.qty.toFixed(3) : it.qty)} ${App.escapeHtml(it.unit)}` : '—'}</strong>
+                  ${it.unitPrice != null ? ` · ${App.formatCurrency(it.unitPrice)}/u` : ''}
+                </div>
+                <div>
+                  <strong>${App.escapeHtml(it.shortProvider)}</strong>${showDates && it.datesText ? ` (${App.escapeHtml(it.datesText)})` : ''}
+                </div>
+              </div>
+            </div>
+          `
+            )
+            .join('')}
+        </div>
+      `
+          : `
+        <div class="panel-card">
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Categoría</th>
+                  <th>Artículo / Producto</th>
+                  <th>Cantidad</th>
+                  <th>P. Unit (Base)</th>
+                  <th>Importe (Base)</th>
+                  <th>Supermercado${showDates ? ' · Fechas' : ''}</th>
+                  <th>Ver PDF</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${filtered
+          .map(
+            (it) => `
+                  <tr>
+                    <td>${catBadge(it.category)}</td>
+                    <td style="font-weight:700;color:var(--text-main);">${App.escapeHtml(it.concept)}</td>
+                    <td style="white-space:nowrap;font-weight:800;">
+                      ${it.qty != null ? `${Number(it.qty.toFixed ? it.qty.toFixed(3) : it.qty)} ${App.escapeHtml(it.unit)}` : '—'}
+                    </td>
+                    <td style="white-space:nowrap;">${it.unitPrice != null ? App.formatCurrency(it.unitPrice) : '—'}</td>
+                    <td style="white-space:nowrap;font-weight:800;color:var(--brand-primary);">
+                      ${it.totalBase != null ? App.formatCurrency(it.totalBase) : '—'}
+                    </td>
+                    <td style="white-space:nowrap;font-size:12.5px;">
+                      <strong>${App.escapeHtml(it.shortProvider)}</strong>${showDates && it.datesText ? ` <span style="color:var(--text-muted);">(${App.escapeHtml(it.datesText)})</span>` : ''}
+                    </td>
+                    <td>
+                      <button type="button" class="btn btn-secondary btn-sm" onclick="DocsModule.openViewer('${it.docId}')">
+                        🔍 PDF
+                      </button>
+                    </td>
+                  </tr>
+                `
+          )
+          .join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `
+      }
+    `;
+  },
+
   renderSubfiltersHtml() {
     return `
       <span class="filter-label">Año:</span>
@@ -1010,25 +1872,22 @@ var DocsModule = {
     const repoPct = Math.min(100, (totalSizeBytes / (1024 * 1024 * 1024)) * 100);
 
     return `
-      ${
-        !App.ghToken
-          ? `
+      ${!App.ghToken
+        ? `
         <div class="panel-card" style="margin-bottom:14px;padding:14px 18px;background:#fffbeb;border:2px solid #f59e0b;color:#78350f;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
             <div>
               <div style="font-weight:900;font-size:14.5px;color:#92400e;">
-                ${
-                  unsyncedDocs.length > 0
-                    ? `⚠️ Tienes ${unsyncedDocs.length} documento(s) guardados SOLO en este ordenador (Falta el PIN)`
-                    : '🔑 Falta activar el PIN del equipo en este dispositivo'
-                }
+                ${unsyncedDocs.length > 0
+          ? `⚠️ Tienes ${unsyncedDocs.length} documento(s) guardados SOLO en este ordenador (Falta el PIN)`
+          : '🔑 Falta activar el PIN del equipo en este dispositivo'
+        }
               </div>
               <div style="font-size:12.5px;color:#78350f;margin-top:2px;">
-                ${
-                  unsyncedDocs.length > 0
-                    ? 'Los demás compañeros ven 0 documentos hasta que introduzcas el PIN. Al ponerlo se subirán solos sin volver a cargarlos.'
-                    : 'Introduce el PIN una sola vez para que las facturas que subas se compartan automáticamente con todo el equipo.'
-                }
+                ${unsyncedDocs.length > 0
+          ? 'Los demás compañeros ven 0 documentos hasta que introduzcas el PIN. Al ponerlo se subirán solos sin volver a cargarlos.'
+          : 'Introduce el PIN una sola vez para que las facturas que subas se compartan automáticamente con todo el equipo.'
+        }
               </div>
             </div>
             <button type="button" class="btn btn-primary" onclick="App.openAuthModal()">
@@ -1037,7 +1896,7 @@ var DocsModule = {
           </div>
         </div>
       `
-          : unsyncedDocs.length > 0
+        : unsyncedDocs.length > 0
           ? `
         <div class="panel-card" style="margin-bottom:14px;padding:12px 16px;background:#eff6ff;border:1.5px solid #60a5fa;color:#1e3a8a;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
@@ -1064,23 +1923,30 @@ var DocsModule = {
             </div>
           </div>
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            ${
-              !isEmbeddedMobile
-                ? `<div style="font-size:12px;padding:6px 10px;border-radius:8px;background:var(--bg-subtle);border:1px solid var(--border-color);">
+            ${!isEmbeddedMobile
+        ? `<div style="font-size:12px;padding:6px 10px;border-radius:8px;background:var(--bg-subtle);border:1px solid var(--border-color);">
               ☁️ GitHub: <strong>${this.formatBytes(totalSizeBytes)}</strong> / 1 GB (${repoPct.toFixed(2)}%) · <strong>${allDocs.length}</strong> docs
             </div>`
-                : ''
-            }
+        : ''
+      }
             <button class="btn btn-primary" onclick="DocsModule.openUploadModal()">
               📤 Subir Factura / Foto
             </button>
           </div>
         </div>
 
-        ${
-          isEmbeddedMobile
-            ? `
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--border-color);">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--border-color);">
+          <button type="button" class="pill-btn ${this.docsSubView !== 'items' ? 'active' : ''}" onclick="DocsModule.setDocsSubView('docs')">
+            📂 Facturas Adjuntas (${allDocs.length})
+          </button>
+          <button type="button" class="pill-btn ${this.docsSubView === 'items' ? 'active' : ''}" style="${this.docsSubView === 'items' ? 'background:#2563eb;border-color:#2563eb;color:#fff;' : ''}" onclick="DocsModule.setDocsSubView('items')">
+            🥤 Listado de Artículos (Bebida · Utensilios · Comida · Otros)
+          </button>
+        </div>
+
+        ${isEmbeddedMobile && this.docsSubView !== 'items'
+        ? `
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--border-color);">
             <input
               type="search"
               class="search-input"
@@ -1095,47 +1961,46 @@ var DocsModule = {
             </select>
           </div>
         `
-            : ''
-        }
+        : ''
+      }
       </div>
 
-      ${
-        docs.length === 0
-          ? `
+      ${this.docsSubView === 'items'
+        ? this.renderItemsCatalogHtml(isEmbeddedMobile)
+        : docs.length === 0
+        ? `
         <div class="panel-card" style="padding:40px 20px;text-align:center;">
           <div style="font-size:42px;margin-bottom:8px;">🧾</div>
           <div style="font-weight:800;font-size:16px;color:var(--text-main);">
             ${allDocs.length === 0 ? 'Todavía no hay facturas ni documentos archivados' : 'Ningún documento coincide con los filtros actuales'}
           </div>
           <div style="font-size:13px;color:var(--text-muted);max-width:520px;margin:6px auto 16px;">
-            ${
-              allDocs.length === 0
-                ? 'Sube facturas en PDF o fotos de años anteriores para consultar precios unitarios, cantidades pedidas y datos de proveedores, con resumen automático y visor con zoom, giro y desplazamiento.'
-                : `Hay <strong>${allDocs.length} documentos</strong> guardados en el archivo, pero tienes un filtro activo arriba (Sector, Responsable o Año) que los está ocultando.`
-            }
+            ${allDocs.length === 0
+          ? 'Sube facturas en PDF o fotos de años anteriores para consultar precios unitarios, cantidades pedidas y datos de proveedores, con resumen automático y visor con zoom, giro y desplazamiento.'
+          : `Hay <strong>${allDocs.length} documentos</strong> guardados en el archivo, pero tienes un filtro activo arriba (Sector, Responsable o Año) que los está ocultando.`
+        }
           </div>
           <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
-            ${
-              allDocs.length > 0
-                ? `<button type="button" class="btn btn-dark" onclick="App.resetFilters();DocsModule.docFilters={year:'ALL',docType:'ALL'};App.render();">
+            ${allDocs.length > 0
+          ? `<button type="button" class="btn btn-dark" onclick="App.resetFilters();DocsModule.docFilters={year:'ALL',docType:'ALL'};App.render();">
                 🔄 Ver los ${allDocs.length} documentos (Quitar filtros)
               </button>`
-                : ''
-            }
+          : ''
+        }
             <button class="btn btn-primary" onclick="DocsModule.openUploadModal()">
               📤 ${allDocs.length === 0 ? 'Subir Primera Factura o Documento' : 'Subir Factura / Foto'}
             </button>
           </div>
         </div>
       `
-          : `
+        : `
         <div class="docs-cards-grid">
           ${docs
-            .map((doc) => {
-              const isPdf = (doc.mimeType || '').includes('pdf') || /\.pdf$/i.test(doc.fileName || '');
-              const summaryPreview = (doc.summary || 'Sin resumen todavía. Abre el visor para generarlo o editarlo.')
-                .slice(0, 260);
-              return `
+          .map((doc) => {
+            const isPdf = (doc.mimeType || '').includes('pdf') || /\.pdf$/i.test(doc.fileName || '');
+            const summaryPreview = (doc.summary || 'Sin resumen todavía. Abre el visor para generarlo o editarlo.')
+              .slice(0, 260);
+            return `
               <div class="panel-card doc-archive-card">
                 <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
                   <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -1146,11 +2011,10 @@ var DocsModule = {
                       ${isPdf ? '📕 PDF' : '🖼️ Imagen'} · ${App.escapeHtml(doc.docType || 'Factura')}
                     </span>
                     ${App.renderSectorBadge(doc.sector || 'Organización')}
-                    ${
-                      !doc.repoPath
-                        ? `<span class="badge" style="background:#fef3c7;color:#92400e;border:1px solid #f59e0b;" title="Falta sincronizar con PIN desde el dispositivo de ${App.escapeHtml(doc.uploadedBy || 'quien lo subió')}">⏳ Solo local (${App.escapeHtml(doc.uploadedBy || 'Falta PIN')})</span>`
-                        : ''
-                    }
+                    ${!doc.repoPath
+                ? `<span class="badge" style="background:#fef3c7;color:#92400e;border:1px solid #f59e0b;" title="Falta sincronizar con PIN desde el dispositivo de ${App.escapeHtml(doc.uploadedBy || 'quien lo subió')}">⏳ Solo local (${App.escapeHtml(doc.uploadedBy || 'Falta PIN')})</span>`
+                : ''
+              }
                   </div>
                   <span style="font-size:11px;color:var(--text-light);white-space:nowrap;">
                     ${this.formatBytes(doc.fileSize || 0)}
@@ -1163,11 +2027,10 @@ var DocsModule = {
                   </div>
                   <div style="font-size:12.5px;color:var(--text-muted);margin-top:4px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
                     <span>🏢 <strong>${App.escapeHtml(doc.providerName || 'Proveedor no indicado')}</strong></span>
-                    ${
-                      Number(doc.referenceTotal) > 0
-                        ? `<span style="font-weight:800;color:var(--brand-primary);">Ref: ${App.formatCurrency(doc.referenceTotal)}</span>`
-                        : ''
-                    }
+                    ${Number(doc.referenceTotal) > 0
+                ? `<span style="font-weight:800;color:var(--brand-primary);">Ref: ${App.formatCurrency(doc.referenceTotal)}</span>`
+                : ''
+              }
                   </div>
                 </div>
 
@@ -1188,8 +2051,8 @@ var DocsModule = {
                 </div>
               </div>
             `;
-            })
-            .join('')}
+          })
+          .join('')}
         </div>
       `
       }
@@ -1296,9 +2159,8 @@ var DocsModule = {
 
         <!-- Controles de Zoom, Rotación y Desplazamiento -->
         <div class="doc-viewer-controls-group">
-          ${
-            isPdf && this.viewer.pageCount > 1
-              ? `
+          ${isPdf && this.viewer.pageCount > 1
+        ? `
             <div class="viewer-pill-group">
               <button type="button" class="viewer-ctrl-btn" onclick="DocsModule.changePdfPage(-1)" title="Página anterior">◀</button>
               <span id="viewer-page-label" style="font-size:12px;font-weight:700;color:#e2e8f0;padding:0 6px;">
@@ -1307,8 +2169,8 @@ var DocsModule = {
               <button type="button" class="viewer-ctrl-btn" onclick="DocsModule.changePdfPage(1)" title="Página siguiente">▶</button>
             </div>
           `
-              : ''
-          }
+        : ''
+      }
 
           <!-- ZOOM -->
           <div class="viewer-pill-group" title="Controles de Zoom (también puedes usar la rueda del ratón)">
@@ -1361,13 +2223,12 @@ var DocsModule = {
             onpointerup="DocsModule.handlePointerUp(event)"
             onpointercancel="DocsModule.handlePointerUp(event)">
             <div id="doc-viewer-stage-inner" class="doc-viewer-stage-inner">
-              ${
-                isLoading
-                  ? `<div style="color:#e2e8f0;font-weight:700;font-size:14px;">⏳ Cargando documento en alta definición...</div>`
-                  : isPdf
-                  ? `<canvas id="doc-viewer-canvas" class="doc-viewer-media"></canvas>`
-                  : `<img id="doc-viewer-img" src="${this.viewer.blobUrl || ''}" alt="${App.escapeHtml(doc.title)}" class="doc-viewer-media" draggable="false" />`
-              }
+              ${isLoading
+        ? `<div style="color:#e2e8f0;font-weight:700;font-size:14px;">⏳ Cargando documento en alta definición...</div>`
+        : isPdf
+          ? `<canvas id="doc-viewer-canvas" class="doc-viewer-media"></canvas>`
+          : `<img id="doc-viewer-img" src="${this.viewer.blobUrl || ''}" alt="${App.escapeHtml(doc.title)}" class="doc-viewer-media" draggable="false" />`
+      }
             </div>
           </div>
 
@@ -1552,7 +2413,7 @@ var DocsModule = {
     if (stage) {
       stage.classList.add('dragging');
       if (stage.setPointerCapture) {
-        try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+        try { stage.setPointerCapture(e.pointerId); } catch (_) { }
       }
     }
   },
@@ -1573,7 +2434,7 @@ var DocsModule = {
     if (stage) {
       stage.classList.remove('dragging');
       if (stage.releasePointerCapture && e && e.pointerId !== undefined) {
-        try { stage.releasePointerCapture(e.pointerId); } catch (_) {}
+        try { stage.releasePointerCapture(e.pointerId); } catch (_) { }
       }
     }
   },
