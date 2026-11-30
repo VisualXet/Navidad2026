@@ -1,4 +1,4 @@
-const CACHE_NAME = 'navidad2026-pwa-v10';
+const CACHE_NAME = 'navidad2026-pwa-v17';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -38,7 +38,12 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
 
   // Nunca cachear llamadas a la API de GitHub ni lecturas directas de db.json o binarios de /docs/ con fallback HTML
-  if (url.hostname === 'api.github.com' || url.pathname.endsWith('/data/db.json') || url.pathname.includes('/docs/')) {
+  if (
+    url.hostname === 'api.github.com' ||
+    url.hostname === 'raw.githubusercontent.com' ||
+    url.pathname.endsWith('/data/db.json') ||
+    url.pathname.includes('/docs/')
+  ) {
     event.respondWith(
       fetch(req).catch(() => caches.match(req))
     );
