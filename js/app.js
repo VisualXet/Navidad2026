@@ -248,7 +248,7 @@ const App = {
     } else {
       await this.pullRemoteReadOnly();
       this.setSyncIndicator(
-        this.hasPendingSync ? 'pending' : 'pending',
+        'pending',
         this.hasPendingSync ? 'Guardado local (Falta PIN)' : 'Activar PIN Sync'
       );
       setTimeout(() => this.openAuthModal(), 400);
@@ -538,6 +538,11 @@ const App = {
       statusBox.style.borderColor = '#86efac';
       statusBox.style.color = '#166534';
       statusBox.innerHTML = `✅ <strong>Sincronización GitHub Activa</strong> en este dispositivo (Repositorio <code>${GITHUB_CONFIG.owner}/${GITHUB_CONFIG.repo}</code>). Deja el PIN en blanco si solo quieres cambiar de usuario.`;
+    } else if (this.lastSyncError && this.lastSyncError.includes('401')) {
+      statusBox.style.background = '#fee2e2';
+      statusBox.style.borderColor = '#fca5a5';
+      statusBox.style.color = '#991b1b';
+      statusBox.innerHTML = `⚠️ <strong>Token de GitHub caducado o revocado (Error 401):</strong> El PIN desencripta un token antiguo que ya no es válido en GitHub. Puedes pegar directamente un nuevo token (<code>ghp_...</code> o <code>github_pat_...</code>) en la casilla del PIN.`;
     } else {
       statusBox.style.background = '#fef3c7';
       statusBox.style.borderColor = '#fcd34d';
@@ -614,8 +619,15 @@ const App = {
         statusBox.style.background = '#dcfce7';
         statusBox.style.borderColor = '#86efac';
         statusBox.style.color = '#166534';
-        statusBox.innerHTML = `✅ ¡PIN correcto! Sincronizando con GitHub...`;
+        statusBox.innerHTML = `✅ ¡PIN correcto! Comprobando conexión con GitHub...`;
         await this.syncNow(true);
+        if (!this.ghToken) {
+          statusBox.style.background = '#fee2e2';
+          statusBox.style.borderColor = '#fca5a5';
+          statusBox.style.color = '#991b1b';
+          statusBox.innerHTML = `❌ El PIN es correcto, pero <strong>el Token de GitHub ha caducado o fue revocado (HTTP 401)</strong>. Pega un nuevo Token de GitHub (<code>ghp_...</code> o <code>github_pat_...</code>) en la casilla del PIN o actualiza la bóveda.`;
+          return;
+        }
         setTimeout(() => this.closeAuthModal(), 500);
       } catch (err) {
         statusBox.style.background = '#fee2e2';
@@ -738,14 +750,44 @@ const App = {
       headers.Authorization = `Bearer ${this.ghToken}`;
     }
 
-    const res = await fetch(url, { headers, cache: 'no-store' });
+    let res = await fetch(url, { headers, cache: 'no-store' });
+    // Si el token guardado en este PC caducó o fue revocado (HTTP 401), limpiar token inválido y reintentar lectura pública
+    if (res.status === 401 && this.ghToken) {
+      this.ghToken = '';
+      localStorage.removeItem(STORAGE_KEYS.TOKEN);
+      delete headers.Authorization;
+      res = await fetch(url, { headers, cache: 'no-store' });
+      this.lastSyncError = 'El PIN/token guardado caducó o es inválido. Vuelve a introducir el PIN.';
+    }
+
     if (!res.ok) {
       throw new Error(`HTTP ${res.status}`);
     }
     const payload = await res.json();
     const jsonStr = this.base64ToUtf8(payload.content);
     const remoteDb = JSON.parse(jsonStr);
+    this.lastSyncError = '';
     return { remoteDb, sha: payload.sha };
+  },
+
+  async fetchRemoteDbReadFallback() {
+    const candidates = [
+      `https://raw.githubusercontent.com/${GITHUB_CONFIG.owner}/${GITHUB_CONFIG.repo}/${GITHUB_CONFIG.branch}/${GITHUB_CONFIG.dataPath}?t=${Date.now()}`
+    ];
+    if (location.protocol !== 'file:') {
+      candidates.push(`./data/db.json?t=${Date.now()}`);
+    }
+    for (const u of candidates) {
+      try {
+        const res = await fetch(u, { cache: 'no-store' });
+        if (res.ok) {
+          return await res.json();
+        }
+      } catch (e) {
+        // Probar siguiente origen
+      }
+    }
+    return null;
   },
 
   async pullRemoteReadOnly() {
@@ -756,10 +798,8 @@ const App = {
         remoteDb = remote.remoteDb;
         this.lastSha = remote.sha;
       } catch (apiErr) {
-        const res = await fetch(`./data/db.json?t=${Date.now()}`, { cache: 'no-store' });
-        if (res.ok) {
-          remoteDb = await res.json();
-        }
+        this.lastSyncError = apiErr && apiErr.message ? apiErr.message : 'Error de red';
+        remoteDb = await this.fetchRemoteDbReadFallback();
       }
       if (remoteDb) {
         this.db = this.hasPendingSync
@@ -775,6 +815,7 @@ const App = {
 
   async syncNow(pushIfPending = true) {
     if (!this.ghToken) {
+      await this.pullRemoteReadOnly();
       this.openAuthModal();
       return;
     }
@@ -829,10 +870,25 @@ const App = {
       }
     } catch (err) {
       console.warn('No se pudo conectar con GitHub API:', err);
-      this.setSyncIndicator(
-        this.hasPendingSync ? 'pending' : 'error',
-        this.hasPendingSync ? 'Guardado local (Pendiente)' : 'Modo Offline'
-      );
+      this.lastSyncError = err && err.message ? err.message : 'Error de conexión';
+      // Intentar al menos leer los cambios de los compañeros por raw.githubusercontent.com
+      const fallbackDb = await this.fetchRemoteDbReadFallback();
+      if (fallbackDb) {
+        this.db = this.hasPendingSync
+          ? this.smartMergeDatabases(this.db, fallbackDb)
+          : this.smartMergeDatabases(fallbackDb, this.db);
+        this.saveToLocalCache();
+        this.render();
+        this.setSyncIndicator(
+          'pending',
+          this.ghToken ? 'Lectura OK (Revisa PIN)' : 'Activar PIN Sync'
+        );
+      } else {
+        this.setSyncIndicator(
+          this.hasPendingSync ? 'pending' : 'error',
+          this.hasPendingSync ? 'Guardado local (Pendiente)' : 'Modo Offline'
+        );
+      }
     } finally {
       this.isSyncing = false;
     }
@@ -3229,6 +3285,16 @@ const App = {
   buildPrintDocument() {
     const printEl = document.getElementById('print-document');
     if (!printEl || !this.db) return;
+
+    if (
+      window.DocsModule &&
+      typeof DocsModule.buildItemsPrintHtml === 'function' &&
+      ((this.currentView === 'docs' && DocsModule.docsSubView === 'items') ||
+        (this.currentView === 'quick' && this.quickTab === 'docs' && DocsModule.docsSubView === 'items'))
+    ) {
+      printEl.innerHTML = DocsModule.buildItemsPrintHtml();
+      return;
+    }
 
     const nowStr = new Date().toLocaleString('es-ES', {
       dateStyle: 'short',
