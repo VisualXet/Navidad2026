@@ -412,6 +412,81 @@ const App = {
     return bytes;
   },
 
+  bytesToBase64(bytes) {
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) {
+      bin += String.fromCharCode(bytes[i]);
+    }
+    return btoa(bin);
+  },
+
+  async encryptTokenWithPin(token, pinCode) {
+    const cleanPin = (pinCode || '').trim();
+    const cleanToken = (token || '').trim();
+    if (!cleanPin || !cleanToken) throw new Error('Falta el PIN o el token');
+
+    const enc = new TextEncoder();
+    const salt = window.crypto.getRandomValues(new Uint8Array(16));
+    const iv = window.crypto.getRandomValues(new Uint8Array(12));
+
+    const keyMaterial = await window.crypto.subtle.importKey(
+      'raw',
+      enc.encode(cleanPin),
+      { name: 'PBKDF2' },
+      false,
+      ['deriveKey']
+    );
+
+    const key = await window.crypto.subtle.deriveKey(
+      {
+        name: 'PBKDF2',
+        salt,
+        iterations: 100000,
+        hash: 'SHA-256'
+      },
+      keyMaterial,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['encrypt']
+    );
+
+    const encrypted = await window.crypto.subtle.encrypt(
+      { name: 'AES-GCM', iv },
+      key,
+      enc.encode(cleanToken)
+    );
+
+    return {
+      salt: this.bytesToBase64(salt),
+      iv: this.bytesToBase64(iv),
+      data: this.bytesToBase64(new Uint8Array(encrypted))
+    };
+  },
+
+  async updateTeamPinVaultOnGitHub() {
+    if (!this.ghToken) {
+      alert('Primero activa el nuevo token en este PC.');
+      return;
+    }
+    const pin = prompt('Introduce el PIN de 6 dígitos que usarán todos los compañeros en los móviles y PCs:');
+    if (!pin || !pin.trim()) return;
+
+    try {
+      const newVault = await this.encryptTokenWithPin(this.ghToken, pin.trim());
+      GITHUB_CONFIG.encryptedVault = newVault;
+
+      if (window.NAVIDAD_WEB_BUNDLE && window.NAVIDAD_WEB_BUNDLE.files && window.NAVIDAD_WEB_BUNDLE.files['js/app.js']) {
+        const vaultRegex = /encryptedVault:\s*\{[\s\S]*?data:\s*'[^']*'\s*\}/;
+        const replacement = `encryptedVault: {\n    salt: '${newVault.salt}',\n    iv: '${newVault.iv}',\n    data: '${newVault.data}'\n  }`;
+        window.NAVIDAD_WEB_BUNDLE.files['js/app.js'] = window.NAVIDAD_WEB_BUNDLE.files['js/app.js'].replace(vaultRegex, replacement);
+      }
+
+      await this.publishWebToGitHub(false);
+    } catch (err) {
+      alert('Error actualizando el PIN en GitHub: ' + err.message);
+    }
+  },
+
   async decryptTokenWithPin(pinCode) {
     const cleanPin = (pinCode || '').trim();
     if (cleanPin.startsWith('ghp_') || cleanPin.startsWith('github_pat_')) {
@@ -533,21 +608,30 @@ const App = {
       pinInput.value = '';
     }
 
+    const isSimpleMobile = (document.body && document.body.dataset.mode === 'movil-only') || window.innerWidth <= 1024;
+
     if (this.ghToken) {
       statusBox.style.background = '#dcfce7';
       statusBox.style.borderColor = '#86efac';
       statusBox.style.color = '#166534';
-      statusBox.innerHTML = `✅ <strong>Sincronización GitHub Activa</strong> en este dispositivo (Repositorio <code>${GITHUB_CONFIG.owner}/${GITHUB_CONFIG.repo}</code>). Deja el PIN en blanco si solo quieres cambiar de usuario.`;
-    } else if (this.lastSyncError && this.lastSyncError.includes('401')) {
+      statusBox.innerHTML = isSimpleMobile
+        ? `✅ <strong>Sincronización Activa</strong>. Deja el PIN en blanco si solo quieres cambiar tu nombre.`
+        : `✅ <strong>Sincronización GitHub Activa</strong> en este dispositivo (Repositorio <code>${GITHUB_CONFIG.owner}/${GITHUB_CONFIG.repo}</code>). Deja el PIN en blanco si solo quieres cambiar de usuario.
+           <div style="margin-top:8px;">
+             <button type="button" class="btn btn-secondary btn-sm" onclick="App.updateTeamPinVaultOnGitHub()">
+               🔐 Actualizar PIN del Equipo en GitHub
+             </button>
+           </div>`;
+    } else if (!isSimpleMobile && this.lastSyncError && this.lastSyncError.includes('401')) {
       statusBox.style.background = '#fee2e2';
       statusBox.style.borderColor = '#fca5a5';
       statusBox.style.color = '#991b1b';
-      statusBox.innerHTML = `⚠️ <strong>Token de GitHub caducado o revocado (Error 401):</strong> El PIN desencripta un token antiguo que ya no es válido en GitHub. Puedes pegar directamente un nuevo token (<code>ghp_...</code> o <code>github_pat_...</code>) en la casilla del PIN.`;
+      statusBox.innerHTML = `⚠️ <strong>Token de GitHub caducado o revocado (Error 401):</strong> El PIN desencripta un token antiguo. Pega aquí un nuevo token (<code>ghp_...</code> o <code>github_pat_...</code>), activa y luego pulsa <em>Actualizar PIN del Equipo en GitHub</em> para que los móviles sigan entrando solo con el PIN.`;
     } else {
       statusBox.style.background = '#fef3c7';
       statusBox.style.borderColor = '#fcd34d';
       statusBox.style.color = '#92400e';
-      statusBox.innerHTML = `🔑 Selecciona o escribe <strong>quién eres</strong> arriba e introduce el <strong>PIN de equipo</strong> para activar la sincronización en vivo con GitHub.`;
+      statusBox.innerHTML = `🔑 Selecciona o escribe <strong>quién eres</strong> arriba e introduce el <strong>PIN de equipo</strong> para activar la sincronización.`;
     }
 
     modal.classList.add('open');
@@ -619,13 +703,16 @@ const App = {
         statusBox.style.background = '#dcfce7';
         statusBox.style.borderColor = '#86efac';
         statusBox.style.color = '#166534';
-        statusBox.innerHTML = `✅ ¡PIN correcto! Comprobando conexión con GitHub...`;
+        const isSimpleMobile = (document.body && document.body.dataset.mode === 'movil-only') || window.innerWidth <= 1024;
+        statusBox.innerHTML = `✅ ¡PIN correcto! Sincronizando...`;
         await this.syncNow(true);
         if (!this.ghToken) {
           statusBox.style.background = '#fee2e2';
           statusBox.style.borderColor = '#fca5a5';
           statusBox.style.color = '#991b1b';
-          statusBox.innerHTML = `❌ El PIN es correcto, pero <strong>el Token de GitHub ha caducado o fue revocado (HTTP 401)</strong>. Pega un nuevo Token de GitHub (<code>ghp_...</code> o <code>github_pat_...</code>) en la casilla del PIN o actualiza la bóveda.`;
+          statusBox.innerHTML = isSimpleMobile
+            ? `❌ No se pudo conectar en este momento. Comprueba el PIN o avisa al organizador.`
+            : `❌ El PIN es correcto, pero <strong>el Token de GitHub ha caducado o fue revocado (HTTP 401)</strong>. Pega un nuevo Token de GitHub (<code>ghp_...</code> o <code>github_pat_...</code>) en la casilla del PIN y luego pulsa <strong>🔐 Actualizar PIN del Equipo en GitHub</strong>.`;
           return;
         }
         setTimeout(() => this.closeAuthModal(), 500);
