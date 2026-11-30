@@ -11,9 +11,9 @@ const GITHUB_CONFIG = {
   dataPath: 'data/db.json',
   // Bóveda AES-GCM (256-bit, PBKDF2 100.000 iteraciones SHA-256) protegida con el PIN del equipo
   encryptedVault: {
-    salt: 'hDoiemVaZX6XFgy20CUIRw==',
-    iv: '6TVHu4/BtHbc4zxI',
-    data: 'aU+vqeeMhiXc0oQA/cdE64Y+yHE+TLrXmv890RfthQH01N1Q7NWIbmdHQLy39r2saO7D7kN75yw='
+    salt: 'AXQL70mvUn9JsLjtxesNKg==',
+    iv: 'NmLrJNFD/jWv3jPt',
+    data: 'Pck3xAD1jOvrAA0xBK9/4JCuXFiA5+ilKhHs6R4tCWwkWwMG86eYfXhBMHQJOBMggtfVjR5Z0Uo='
   }
 };
 
