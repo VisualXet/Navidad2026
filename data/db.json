@@ -5,9 +5,9 @@
     "eventDate": "2026-12-18",
     "location": "Instalaciones Centrales de la Empresa",
     "estimatedGuests": 85,
-    "version": 87,
-    "lastUpdated": "2026-11-13T12:32:50.424Z",
-    "lastUpdatedBy": "Jose",
+    "version": 109,
+    "lastUpdated": "2026-11-24T16:00:48.978Z",
+    "lastUpdatedBy": "Bea",
     "users": [
       {
         "id": "tete",
@@ -69,7 +69,7 @@
       "amountPaid": 0,
       "paymentStatus": "Pendiente",
       "notes": "",
-      "updatedAt": "2026-11-12T13:04:40.913Z",
+      "updatedAt": "2026-11-18T10:10:48.706Z",
       "updatedBy": "Bea"
     },
     {
@@ -91,28 +91,6 @@
       "amountPaid": 0,
       "paymentStatus": "Pendiente",
       "notes": "Incluir opción sin gluten y sin lactosa identificada.",
-      "updatedAt": "2026-11-04T12:08:00Z",
-      "updatedBy": "Jose"
-    },
-    {
-      "id": "need_03",
-      "concept": "Materia Prima Plato Principal (Solomillo / Bacalao Confitado y Guarnición)",
-      "category": "Alimentación y Bebidas",
-      "subcategory": "Menú Principal",
-      "sector": "Cocina",
-      "qtyNeeded": 90,
-      "qtyConfirmed": 0,
-      "unit": "raciones",
-      "originType": "Contratado",
-      "providerName": "Mercado Central / Proveedor Frescos",
-      "providerContact": "633 111 222",
-      "responsibleId": "jose",
-      "status": "Pendiente",
-      "budgetEstimated": 1350,
-      "budgetReal": 1350,
-      "amountPaid": 0,
-      "paymentStatus": "Pendiente",
-      "notes": "Cerrar número exacto de comensales el 11/12.",
       "updatedAt": "2026-11-04T12:08:00Z",
       "updatedBy": "Jose"
     },
@@ -184,14 +162,14 @@
     },
     {
       "id": "need_07",
-      "concept": "Mesas Redondas 10 pax + Mesas Altas de Cóctel + Sillas Vestidas",
+      "concept": "3 mesas altas cóctel+ 3 bajas coctel",
       "category": "Material y Mobiliario",
       "subcategory": "Mesas y Sillas",
       "sector": "Catering",
-      "qtyNeeded": 10,
-      "qtyConfirmed": 10,
-      "unit": "sets completos",
-      "originType": "Contratado",
+      "qtyNeeded": 6,
+      "qtyConfirmed": 6,
+      "unit": "Uds",
+      "originType": "Propio",
       "providerName": "Alquileres Eventos Premium",
       "providerContact": "677 888 999",
       "responsibleId": "bea",
@@ -201,7 +179,7 @@
       "amountPaid": 395,
       "paymentStatus": "Parcial",
       "notes": "Incluye 9 mesas redondas + 8 mesas altas cóctel + 90 sillas.",
-      "updatedAt": "2026-11-04T12:08:00Z",
+      "updatedAt": "2026-11-18T11:13:43.013Z",
       "updatedBy": "Bea"
     },
     {
@@ -294,7 +272,7 @@
     },
     {
       "id": "need_12",
-      "concept": "Actuación Saxofonista en Directo (Copa de Bienvenida y Sobremesa)",
+      "concept": "Actuación Saxofonista en Directo de ( 17:30 y Sobremesa)",
       "category": "Espectáculo y Ambientación",
       "subcategory": "Música en Vivo",
       "sector": "Organización",
@@ -311,8 +289,8 @@
       "amountPaid": 0,
       "paymentStatus": "Pendiente",
       "notes": "[Apuntado por TeTe] 2 pases de 45 min (17:00h en cóctel y 21:00h apertura baile con DJ).",
-      "updatedAt": "2026-11-12T12:23:56.317Z",
-      "updatedBy": "TeTe"
+      "updatedAt": "2026-11-18T11:12:05.453Z",
+      "updatedBy": "Bea"
     },
     {
       "id": "need_13",
@@ -712,29 +690,29 @@
     },
     {
       "id": "quick_1794488717431",
-      "concept": "Pieza jamón ibérico PDTE",
+      "concept": "Pieza jamón ibérico 50%",
       "category": "Alimentación y Bebidas",
       "subcategory": "🍽️ Comida / Bebida",
       "sector": "Cocina",
-      "qtyNeeded": 1,
-      "qtyConfirmed": 0,
+      "qtyNeeded": 2,
+      "qtyConfirmed": 2,
       "unit": "uds",
       "originType": "Contratado",
       "providerName": "Propuesto por Bea",
       "providerContact": "",
       "responsibleId": "bea",
-      "status": "Pendiente",
+      "status": "Confirmado",
       "budgetEstimated": 0,
       "budgetReal": 0,
       "amountPaid": 0,
       "paymentStatus": "Pendiente",
       "notes": "Apuntado por Bea desde móvil/tablet",
-      "updatedAt": "2026-11-12T13:05:17.431Z",
+      "updatedAt": "2026-11-18T09:17:05.072Z",
       "updatedBy": "Bea"
     },
     {
       "id": "quick_1794485077146",
-      "concept": "Grupo TUERCA",
+      "concept": "Grupo TUERCA de 14:30 a 16:00",
       "category": "Espectáculo y Ambientación",
       "subcategory": "🚚 Servicio / Música",
       "sector": "Organización",
@@ -751,7 +729,7 @@
       "amountPaid": 0,
       "paymentStatus": "Pendiente",
       "notes": "[Apuntado por TeTe]",
-      "updatedAt": "2026-11-12T13:06:52.486Z",
+      "updatedAt": "2026-11-18T11:12:33.318Z",
       "updatedBy": "Bea"
     },
     {
@@ -888,12 +866,12 @@
     },
     {
       "id": "quick_1794572907803",
-      "concept": "Barras de pan",
+      "concept": "Barras de pan. Panadero Jose",
       "category": "Alimentación y Bebidas",
       "subcategory": "🍽️ Comida / Bebida",
       "sector": "Cocina",
-      "qtyNeeded": 25,
-      "qtyConfirmed": 0,
+      "qtyNeeded": 10,
+      "qtyConfirmed": 10,
       "unit": "uds",
       "originType": "Contratado",
       "providerName": "Propuesto por Jose",
@@ -905,8 +883,8 @@
       "amountPaid": 0,
       "paymentStatus": "Pendiente",
       "notes": "[Apuntado por Jose] El pan de Luis",
-      "updatedAt": "2026-11-13T12:28:27.803Z",
-      "updatedBy": "Jose"
+      "updatedAt": "2026-11-18T10:12:44.811Z",
+      "updatedBy": "Bea"
     },
     {
       "id": "quick_1794572868320",
@@ -1002,8 +980,8 @@
       "category": "Alimentación y Bebidas",
       "subcategory": "🍽️ Comida / Bebida",
       "sector": "Cocina",
-      "qtyNeeded": 1,
-      "qtyConfirmed": 0,
+      "qtyNeeded": 50,
+      "qtyConfirmed": 50,
       "unit": "uds",
       "originType": "Contratado",
       "providerName": "Propuesto por Jose",
@@ -1015,8 +993,8 @@
       "amountPaid": 0,
       "paymentStatus": "Pendiente",
       "notes": "Apuntado por Jose desde móvil/tablet",
-      "updatedAt": "2026-11-13T12:25:01.259Z",
-      "updatedBy": "Jose"
+      "updatedAt": "2026-11-18T10:17:36.567Z",
+      "updatedBy": "Bea"
     },
     {
       "id": "quick_1794572691823",
@@ -1046,10 +1024,10 @@
       "category": "Alimentación y Bebidas",
       "subcategory": "🍽️ Comida / Bebida",
       "sector": "Cocina",
-      "qtyNeeded": 1,
-      "qtyConfirmed": 0,
+      "qtyNeeded": 120,
+      "qtyConfirmed": 120,
       "unit": "uds",
-      "originType": "Contratado",
+      "originType": "Propio",
       "providerName": "Propuesto por Jose",
       "providerContact": "",
       "responsibleId": "jose",
@@ -1059,8 +1037,8 @@
       "amountPaid": 0,
       "paymentStatus": "Pendiente",
       "notes": "Apuntado por Jose desde móvil/tablet",
-      "updatedAt": "2026-11-13T12:24:31.823Z",
-      "updatedBy": "Jose"
+      "updatedAt": "2026-11-18T10:13:19.028Z",
+      "updatedBy": "Bea"
     },
     {
       "id": "quick_1794572654248",
@@ -1068,8 +1046,8 @@
       "category": "Alimentación y Bebidas",
       "subcategory": "🍽️ Comida / Bebida",
       "sector": "Cocina",
-      "qtyNeeded": 1,
-      "qtyConfirmed": 0,
+      "qtyNeeded": 120,
+      "qtyConfirmed": 120,
       "unit": "uds",
       "originType": "Contratado",
       "providerName": "Propuesto por Jose",
@@ -1081,8 +1059,8 @@
       "amountPaid": 0,
       "paymentStatus": "Pendiente",
       "notes": "Apuntado por Jose desde móvil/tablet",
-      "updatedAt": "2026-11-13T12:24:14.248Z",
-      "updatedBy": "Jose"
+      "updatedAt": "2026-11-18T10:17:18.756Z",
+      "updatedBy": "Bea"
     },
     {
       "id": "quick_1794572638078",
@@ -1090,8 +1068,8 @@
       "category": "Alimentación y Bebidas",
       "subcategory": "🍽️ Comida / Bebida",
       "sector": "Cocina",
-      "qtyNeeded": 4,
-      "qtyConfirmed": 0,
+      "qtyNeeded": 2,
+      "qtyConfirmed": 2,
       "unit": "uds",
       "originType": "Contratado",
       "providerName": "Propuesto por Jose",
@@ -1103,8 +1081,8 @@
       "amountPaid": 0,
       "paymentStatus": "Pendiente",
       "notes": "Apuntado por Jose desde móvil/tablet",
-      "updatedAt": "2026-11-13T12:23:58.078Z",
-      "updatedBy": "Jose"
+      "updatedAt": "2026-11-18T10:17:07.057Z",
+      "updatedBy": "Bea"
     },
     {
       "id": "quick_1794572627059",
@@ -1112,8 +1090,8 @@
       "category": "Alimentación y Bebidas",
       "subcategory": "🍽️ Comida / Bebida",
       "sector": "Cocina",
-      "qtyNeeded": 4,
-      "qtyConfirmed": 0,
+      "qtyNeeded": 2,
+      "qtyConfirmed": 2,
       "unit": "uds",
       "originType": "Contratado",
       "providerName": "Propuesto por Jose",
@@ -1125,8 +1103,8 @@
       "amountPaid": 0,
       "paymentStatus": "Pendiente",
       "notes": "Apuntado por Jose desde móvil/tablet",
-      "updatedAt": "2026-11-13T12:23:47.059Z",
-      "updatedBy": "Jose"
+      "updatedAt": "2026-11-18T10:16:57.360Z",
+      "updatedBy": "Bea"
     },
     {
       "id": "quick_1794572606017",
@@ -1134,8 +1112,8 @@
       "category": "Alimentación y Bebidas",
       "subcategory": "🍽️ Comida / Bebida",
       "sector": "Cocina",
-      "qtyNeeded": 1,
-      "qtyConfirmed": 0,
+      "qtyNeeded": 80,
+      "qtyConfirmed": 80,
       "unit": "uds",
       "originType": "Contratado",
       "providerName": "Propuesto por Jose",
@@ -1147,8 +1125,8 @@
       "amountPaid": 0,
       "paymentStatus": "Pendiente",
       "notes": "Apuntado por Jose desde móvil/tablet",
-      "updatedAt": "2026-11-13T12:23:26.017Z",
-      "updatedBy": "Jose"
+      "updatedAt": "2026-11-18T10:16:38.617Z",
+      "updatedBy": "Bea"
     },
     {
       "id": "quick_1794572595779",
@@ -1156,10 +1134,10 @@
       "category": "Alimentación y Bebidas",
       "subcategory": "🍽️ Comida / Bebida",
       "sector": "Cocina",
-      "qtyNeeded": 1,
-      "qtyConfirmed": 0,
+      "qtyNeeded": 100,
+      "qtyConfirmed": 100,
       "unit": "uds",
-      "originType": "Contratado",
+      "originType": "Propio",
       "providerName": "Propuesto por Jose",
       "providerContact": "",
       "responsibleId": "jose",
@@ -1169,8 +1147,8 @@
       "amountPaid": 0,
       "paymentStatus": "Pendiente",
       "notes": "Apuntado por Jose desde móvil/tablet",
-      "updatedAt": "2026-11-13T12:23:15.779Z",
-      "updatedBy": "Jose"
+      "updatedAt": "2026-11-18T10:15:48.041Z",
+      "updatedBy": "Bea"
     },
     {
       "id": "quick_1794572584047",
@@ -1196,11 +1174,11 @@
     },
     {
       "id": "quick_1794572561765",
-      "concept": "Patatas chips",
+      "concept": "Patatas chips y torreznos",
       "category": "Alimentación y Bebidas",
       "subcategory": "🍽️ Comida / Bebida",
       "sector": "Cocina",
-      "qtyNeeded": 10,
+      "qtyNeeded": 3,
       "qtyConfirmed": 0,
       "unit": "uds",
       "originType": "Contratado",
@@ -1213,8 +1191,8 @@
       "amountPaid": 0,
       "paymentStatus": "Pendiente",
       "notes": "Apuntado por Jose desde móvil/tablet",
-      "updatedAt": "2026-11-13T12:22:41.765Z",
-      "updatedBy": "Jose"
+      "updatedAt": "2026-11-18T10:16:13.310Z",
+      "updatedBy": "Bea"
     },
     {
       "id": "quick_1794572501584",
@@ -1347,6 +1325,50 @@
       "notes": "Apuntado por Jose desde móvil/tablet",
       "updatedAt": "2026-11-13T12:18:32.086Z",
       "updatedBy": "Jose"
+    },
+    {
+      "id": "quick_1795535973704",
+      "concept": "Recena pizzería en directo",
+      "category": "Alimentación y Bebidas",
+      "subcategory": "🍽️ Comida / Bebida",
+      "sector": "Cocina",
+      "qtyNeeded": 1,
+      "qtyConfirmed": 1,
+      "unit": "uds",
+      "originType": "Contratado",
+      "providerName": "Propuesto por Bea",
+      "providerContact": "",
+      "responsibleId": "bea",
+      "status": "Pendiente",
+      "budgetEstimated": 0,
+      "budgetReal": 0,
+      "amountPaid": 0,
+      "paymentStatus": "Pendiente",
+      "notes": "Apuntado por Bea desde móvil/tablet",
+      "updatedAt": "2026-11-24T16:00:48.978Z",
+      "updatedBy": "Bea"
+    },
+    {
+      "id": "quick_1795426363208",
+      "concept": "Decoración floral. 6 centros cóctel + centro mesa grande",
+      "category": "Espectáculo y Ambientación",
+      "subcategory": "🎄 Decoración",
+      "sector": "Organización",
+      "qtyNeeded": 7,
+      "qtyConfirmed": 7,
+      "unit": "ud",
+      "originType": "Contratado",
+      "providerName": "ArmiglorPropuesto por Bea",
+      "providerContact": "",
+      "responsibleId": "bea",
+      "status": "Pendiente",
+      "budgetEstimated": 0,
+      "budgetReal": 0,
+      "amountPaid": 0,
+      "paymentStatus": "Pendiente",
+      "notes": "[Apuntado por Bea] Armiflor",
+      "updatedAt": "2026-11-23T09:34:18.821Z",
+      "updatedBy": "Bea"
     }
   ],
   "tasks": [
@@ -1929,6 +1951,7 @@
   "deletedIds": [
     "quick_1794488535925",
     "quick_1794572432422",
-    "quick_1794572679379"
+    "quick_1794572679379",
+    "need_03"
   ]
 }
